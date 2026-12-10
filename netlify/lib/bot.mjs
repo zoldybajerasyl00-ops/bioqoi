@@ -40,6 +40,7 @@ const T = {
     r_msg: "⏰ BioQoi еске салғыш: тыңайтқышты қайта беру уақыты келді. Мөлшерді есептеу үшін «🧮 Калькулятор» батырмасын басыңыз.",
     r_stop: (n) => (n ? `Еске салғыштар өшірілді (${n}).` : "Сізде еске салғыш жоқ."),
     bad_num: "Санды дұрыс жазыңыз, мысалы 50.", bad_pick: "Төмендегі батырмалардың бірін таңдаңыз.",
+    admin_ok: "✅ Дайын: жаңа тапсырыстар енді осы чатқа келеді.", admin_bad: "Құпия сөз дұрыс емес.",
     new_order: "🛒 Жаңа тапсырыс", myid: (id) => `Бұл чаттың ID нөмірі: ${id}`,
   },
   ru: {
@@ -62,6 +63,7 @@ const T = {
     r_msg: "⏰ Напоминание BioQoi: пора повторно внести удобрение. Чтобы рассчитать норму, нажмите «🧮 Калькулятор».",
     r_stop: (n) => (n ? `Напоминания отключены (${n}).` : "У вас нет напоминаний."),
     bad_num: "Напишите число правильно, например 50.", bad_pick: "Выберите одну из кнопок ниже.",
+    admin_ok: "✅ Готово: новые заказы теперь приходят в этот чат.", admin_bad: "Неверное секретное слово.",
     new_order: "🛒 Новый заказ", myid: (id) => `ID этого чата: ${id}`,
   },
   en: {
@@ -84,6 +86,7 @@ const T = {
     r_msg: "⏰ BioQoi reminder: time to apply the fertilizer again. Tap \"🧮 Calculator\" to work out the amount.",
     r_stop: (n) => (n ? `Reminders turned off (${n}).` : "You have no reminders."),
     bad_num: "Please type a valid number, e.g. 50.", bad_pick: "Please choose one of the buttons below.",
+    admin_ok: "✅ Done: new orders will now come to this chat.", admin_bad: "Wrong secret word.",
     new_order: "🛒 New order", myid: (id) => `This chat's ID: ${id}`,
   },
 };
@@ -120,6 +123,13 @@ export async function handleBot({ token, msg, lang }) {
   const isBtn = (i) => Object.values(T).some((x) => x.menu[i] === text);
 
   if (text === "/myid") { await send(t.myid(chatId)); return true; }
+  if (text.startsWith("/admin")) {
+    // Owner sends "/admin <TELEGRAM_SECRET>" once: new orders then come to this chat.
+    const ok = text.split(/\s+/)[1] === Netlify.env.get("TELEGRAM_SECRET");
+    if (ok) await s.setJSON("admin", { chatId });
+    await send(ok ? t.admin_ok : t.admin_bad);
+    return true;
+  }
   if (text === "/stop") {
     const { blobs } = await s.list({ prefix: "rem/" });
     const mine = blobs.filter((b) => b.key.endsWith(`-${chatId}`));
@@ -158,7 +168,7 @@ export async function handleBot({ token, msg, lang }) {
     const user = msg.from?.username ? `@${msg.from.username}` : "";
     await s.setJSON(`order/${Date.now()}-${chatId}`, { ...order, chatId, name: who, username: user, lang, at: new Date().toISOString() });
     await clear();
-    const admin = Netlify.env.get("TELEGRAM_ADMIN_CHAT_ID");
+    const admin = Netlify.env.get("TELEGRAM_ADMIN_CHAT_ID") || (await s.get("admin", { type: "json" }))?.chatId;
     let sent = false;
     if (admin) {
       const r = await tg(token, "sendMessage", { chat_id: admin, text: `🛒 Жаңа тапсырыс / Новый заказ\n${who} ${user}\n📱 ${phone}\n📦 ${order.qty} кг → ${order.region}\n💰 ${order.a}–${order.b} ₸ (жеткізу ${order.del} ₸)` }).catch(() => ({}));
