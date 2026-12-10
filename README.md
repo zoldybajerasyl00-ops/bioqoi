@@ -24,6 +24,7 @@
 | GEMINI_API_KEY | aistudio.google.com-дағы кілт |
 | GEMINI_MODEL | (міндетті емес) модель аты, әдепкі `gemini-4-argon` |
 | TELEGRAM_BOT_TOKEN | @BotFather берген токен |
+| TELEGRAM_ADMIN_CHAT_ID | тапсырыстар келетін чат ID (ботқа /myid жазып біліңіз) |
 | TELEGRAM_SECRET | өзіңіз ойлап тапқан ұзын кездейсоқ сөз (тек әріп, сан, _ және -) |
 Қосқаннан кейін: Deploys → Trigger deploy.
 
