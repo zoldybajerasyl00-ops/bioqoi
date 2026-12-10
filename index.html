@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BioQoi</title>
+<meta name="claude:search" content="Trilingual Kazakh, Russian and English site for BioQoi, an organic slow-release fertilizer made from waste sheep wool pellets. Visitors read about the problem, product, production steps and trial results, ask an AI advisor (text or plant photo), calculate a dose, plan application in a farmer planner, see a wool collection map, read blog articles and prepare an order. Warm wool-cream and forest-green look with an illustrated steppe scene.">
+<meta name="description" content="BioQoi – қой жүнінен жасалған органикалық тыңайтқыш түйіршіктері (N-P-K 9-0-2). Органическое удобрение из овечьей шерсти. Organic wool pellet fertilizer from Kazakhstan.">
+<meta property="og:title" content="BioQoi – қой жүнінен органикалық тыңайтқыш">
+<meta property="og:description" content="Баяу азот, ылғал ұстау, қалдықсыз өндіріс. ИИ-кеңесші, мөлшер калькуляторы, тапсырыс.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="img/wool.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"BioQoi","description":"Organic slow-release fertilizer pellets made from washed sheep wool, N-P-K 9-0-2. Project from Kazakhstan.","category":"Organic fertilizer","brand":{"@type":"Brand","name":"BioQoi"}}</script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, honest, rural-tech; facts with sources, no hype
+   IDEA: a seed-sack label / field guide: from wool to earth
+   PICTURE: layered steppe at dawn, sheep, a heap of pellets, roots below the soil line
+   COLOUR and TYPE: wool cream ground, forest green dominant, soil brown support, wheat accent; Unbounded + Golos Text
+   LAYOUT: full-width bands, hero split text/picture, steps row, results figures, AI advisor + calculator side by side */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4eee2,#14201a);--ink:light-dark(#1d241f,#ede6d8);--mut:light-dark(#5b5f55,#b5b09f);
+--g:light-dark(#1f4d36,#7cc49a);--gd:#1f4d36;--soil:light-dark(#6b4a2f,#c9a27c);--acc:#e3a63b;
+--card:light-dark(#fffaf0,#1c2b23);--line:light-dark(#ddd2bd,#2d3f34)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+#otot{font-size:clamp(26px,3.4vw,38px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}h2{font-size:clamp(26px,3.4vw,38px);font-weight:700}h3{font-size:19px;font-weight:500}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--g)}
+.band{padding:clamp(36px,5vw,80px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:14px;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{font:700 20px Unbounded,sans-serif;color:var(--g);text-decoration:none;display:flex;gap:8px;align-items:center}
+.links{display:flex;gap:4px 18px;flex-wrap:wrap;margin-left:auto}
+.links a{color:var(--ink);text-decoration:none;font-size:15px;padding:10px 0}
+.links a:hover{color:var(--g)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:none;color:var(--ink);font:600 14px "Golos Text";min-width:48px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--gd);color:#fff}
+button,.btn{font:600 16px "Golos Text";border-radius:999px;min-height:46px;padding:0 22px;cursor:pointer;border:2px solid var(--gd);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.p,button.p{background:var(--gd);color:#fff}.btn.s{background:transparent;color:var(--g);border-color:var(--g)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.lead{font-size:19px;color:var(--mut)}
+.fig{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:6/5;background:#f7d9a8}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.problem{background:var(--gd);color:#f4eee2}
+.problem h2{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}
+.stat b{display:block;font:700 clamp(34px,5vw,54px)/1 Unbounded;color:var(--acc);margin-bottom:8px;white-space:nowrap}
+.stat span{color:#d9e6dc;font-size:15px}
+.src{font-size:13px;color:var(--mut);margin-top:14px}
+.problem .src{color:#a9c2b2}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.label{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:22px}
+.label .npk{font:700 clamp(44px,7vw,72px)/1 Unbounded;color:var(--g);letter-spacing:-.02em}
+.label dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0 0;border-top:2px solid var(--ink);padding-top:12px}
+.label dt{font-weight:600}.label dd{margin:0;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card p{margin:0;color:var(--mut);font-size:15.5px}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;counter-reset:s;list-style:none;padding:0;margin:24px 0 0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--soil);color:#fff;font:700 15px Unbounded;margin-bottom:10px}
+.steps li.next{border-style:dashed}.steps li.next::before{background:var(--acc);color:#1d241f}
+.steps b{display:block;margin-bottom:4px}.steps span{font-size:14.5px;color:var(--mut)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}
+.bar{margin-bottom:6px}.bar .row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.bar .t{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin-top:4px}
+.bar .t i{display:block;height:100%;background:var(--g);border-radius:7px}
+.bar .t i.o{background:var(--soil)}
+.note{background:color-mix(in srgb,var(--acc) 18%,var(--bg));border-left:4px solid var(--acc);padding:12px 16px;border-radius:8px;font-size:15px;margin-top:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}td.n{white-space:nowrap}
+tr.me td{background:color-mix(in srgb,var(--g) 12%,transparent);font-weight:600}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.chat{height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 10px}
+.msg{padding:10px 14px;border-radius:14px;max-width:90%;white-space:pre-wrap;font-size:15.5px}
+.msg.u{align-self:flex-end;background:var(--gd);color:#fff}.msg.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chips button{min-height:40px;font-size:14px;font-weight:400;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+.ask{display:flex;gap:8px}.ask input{flex:1}
+input,select,textarea{font:16px "Golos Text";color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px;width:100%}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+.out{font:700 clamp(30px,4.6vw,46px)/1.1 Unbounded;color:var(--g);margin:16px 0 4px;white-space:nowrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:90px;font-weight:400;font-size:15px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--gd);color:#fff;border-color:var(--gd)}
+details{border-bottom:1px solid var(--line);padding:6px 0}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px;list-style-position:outside}
+details p{color:var(--mut)}
+form .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.err{color:#b3261e;font-size:14px;min-height:18px}
+.ok{background:color-mix(in srgb,var(--g) 15%,var(--bg));border:1px solid var(--g);border-radius:12px;padding:16px;margin-top:12px}
+
+body{background-image:radial-gradient(light-dark(#e9dfcc,#1b2a22) 1px,transparent 1.4px);background-size:22px 22px}
+.heroband{background:linear-gradient(180deg,light-dark(#f9e7c6,#1a2a21) 0%,var(--bg) 100%);padding-bottom:0}
+.hero .fig{aspect-ratio:auto;height:clamp(320px,44vw,520px);border-radius:28px;box-shadow:0 30px 60px -30px rgba(40,30,10,.45)}
+.kicker{display:inline-flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;margin-bottom:18px}
+.kicker i{width:8px;height:8px;border-radius:50%;background:#3fa66a;box-shadow:0 0 0 4px rgba(63,166,106,.2)}
+.mini{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.mini b{display:block;font:700 24px Unbounded;color:var(--g)}.mini span{font-size:13.5px;color:var(--mut)}
+.wave{display:block;width:100%;height:56px;margin:0}
+.cloud{animation:drift 38s linear infinite}.cloud.b{animation-duration:55s;animation-delay:-20s}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(700px)}}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(4deg)}}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}.rv.on{opacity:1;transform:none}
+.card{transition:transform .25s,box-shadow .25s}.card:hover{transform:translateY(-4px);box-shadow:0 16px 30px -18px rgba(31,77,54,.5)}
+.card .ic{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--g) 14%,transparent);display:grid;place-items:center;margin-bottom:10px}
+.steps{position:relative}
+.steps li svg{display:block;margin-bottom:8px}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:8px 0 28px}
+.big div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.big b{display:block;font:700 clamp(24px,2.8vw,34px)/1 Unbounded;color:var(--g);white-space:nowrap;margin-bottom:6px}
+.big span{font-size:14px;color:var(--mut)}
+.aiband{background:radial-gradient(1200px 500px at 80% 0%,#2c6a4a 0%,#173a29 60%,#10281d 100%);color:#eef3ec}
+.aiband h2,.aiband h3{color:#fff}.aiband .tool{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14);color:#eef3ec;backdrop-filter:blur(6px)}
+.aiband p,.aiband .src,.aiband label{color:#cfe0d4}
+.aiband input,.aiband select{background:rgba(0,0,0,.25);color:#fff;border-color:rgba(255,255,255,.2)}
+.aiband .msg.a{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);color:#f4f7f2}
+.aiband .msg.u{background:var(--acc);color:#1d241f}
+.aiband .chips button{background:rgba(255,255,255,.08);color:#eef3ec;border-color:rgba(255,255,255,.2)}
+.aiband .seg button{background:rgba(255,255,255,.08);color:#eef3ec;border-color:rgba(255,255,255,.2)}
+.aiband .seg button[aria-pressed=true]{background:var(--acc);color:#1d241f;border-color:var(--acc)}
+.aiband .out{color:var(--acc)}
+.tool h2{font-size:24px}
+.aiband button.p{background:var(--acc);border-color:var(--acc);color:#1d241f}
+.aihead{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.av{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#e3a63b,#f6d28a);display:grid;place-items:center;flex:none}
+.dot{display:inline-flex;gap:4px}.dot i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.4;animation:bl 1s infinite}.dot i:nth-child(2){animation-delay:.2s}.dot i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:1}}
+.pic{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.pic label{margin:0;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px dashed rgba(255,255,255,.35);border-radius:999px;cursor:pointer;font-weight:600}
+.pic input{position:absolute;width:1px;height:1px;opacity:0}
+.thumb{width:44px;height:44px;border-radius:10px;object-fit:cover}
+.msg img{max-width:160px;border-radius:10px;display:block;margin-bottom:6px}
+@media(max-width:900px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:10px}
+.ba figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ba img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.ba figcaption{padding:10px 14px;font-weight:600}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.bn{display:block;font:700 44px/1 Unbounded;color:var(--g);margin-bottom:8px}
+.pot{width:100%;height:150px;object-fit:cover;border-radius:10px;margin-bottom:10px}
+.card.empty{border-style:dashed}.card.empty .btn{margin-top:12px}
+#lmap{height:440px;border-radius:16px;background:#cfe0d4;z-index:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:8px}.legend i,.plist i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.plist{list-style:none;padding:0;margin:0 0 16px;max-height:230px;overflow-y:auto;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.plist li{padding:9px 12px;border-bottom:1px solid var(--line);font-size:15px}.plist li span{color:var(--mut);font-size:13.5px}.plist .emp{color:var(--mut)}
+#clist{max-height:none}
+.tool h3{margin-top:0}
+.olines{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:8px 0}.olines dt{color:var(--mut)}.olines dd{margin:0;font-weight:600;text-align:right}
+.obtn{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+a.btn[aria-disabled=true]{opacity:.55}
+button.s{background:transparent;color:var(--g);border-color:var(--g)}
+button.sm{min-height:38px;font-size:14px;margin-top:8px}
+.aitxt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.post{text-decoration:none;color:var(--ink);display:block}.post .more{color:var(--g);font-weight:600}
+#lmap .leaflet-popup-content{font:14px "Golos Text",sans-serif}
+@media(max-width:760px){.g3,.ba{grid-template-columns:minmax(0,1fr)}#lmap{height:340px}}
+footer{background:#14201a;color:#cfc8b8;font-size:14px}
+footer p{max-width:none}
+@media(max-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.res{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.links{display:none}.stats{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}form .row2{grid-template-columns:minmax(0,1fr)}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><nav class="nav" aria-label="Main">
+<a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#1f4d36"/><path d="M7 15c0-4 3-7 6-7s6 3 6 7c-2 2-4 3-6 3s-4-1-6-3z" fill="#f4eee2"/><circle cx="13" cy="19" r="2.2" fill="#e3a63b"/></svg>BioQoi</a>
+<div class="links">
+<a href="#product" data-k="n1"></a><a href="#results" data-k="n3"></a><a href="#ai" data-k="n4"></a><a href="#map" data-k="n8"></a><a href="#cabinet" data-k="n9"></a><a href="#blog" data-k="n11"></a><a href="#order" data-k="n10"></a>
+</div>
+<div class="lang" role="group" aria-label="Тіл / Язык"><button id="lkz" aria-pressed="true">ҚАЗ</button><button id="lru" aria-pressed="false">РУС</button><button id="len" aria-pressed="false">ENG</button></div>
+</nav></header>
+
+<main id="top">
+<section class="band heroband"><div class="in hero">
+<div>
+<div class="kicker"><i></i><span data-k="kick"></span></div>
+<h1 data-k="h1"></h1>
+<p class="lead" data-k="hl"></p>
+<div class="ctas"><a class="btn p" href="#order" data-k="n10"></a><a class="btn s" href="#ai" data-k="c2"></a></div>
+<div class="mini"><div><b>9-0-2</b><span>N-P-K</span></div><div><b>90</b><span data-k="mn1"></span></div><div><b>+25%</b><span data-k="mn2"></span></div></div>
+</div>
+<div class="fig" role="img" data-ka="alt">
+<svg viewBox="0 0 600 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c77d"/><stop offset="1" stop-color="#f9e6c4"/></linearGradient>
+<linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5536"/><stop offset="1" stop-color="#3e2a1a"/></linearGradient>
+<radialGradient id="pel" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e9dcc2"/><stop offset=".7" stop-color="#b99f78"/><stop offset="1" stop-color="#8a714f"/></radialGradient>
+<g id="p"><ellipse cx="0" cy="0" rx="13" ry="9" fill="url(#pel)"/><ellipse cx="-3" cy="-3" rx="5" ry="2.4" fill="#fff" opacity=".35"/></g>
+<radialGradient id="wool" cx=".4" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f3ece0"/><stop offset="1" stop-color="#d9ccb6"/></radialGradient>
+<linearGradient id="face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3b31"/><stop offset="1" stop-color="#2a201a"/></linearGradient>
+<g id="fl"><ellipse cx="0" cy="0" rx="44" ry="27" fill="#ece3d3"/><circle cx="-38" cy="2" r="16" fill="url(#wool)"/><circle cx="-30" cy="-14" r="17" fill="url(#wool)"/><circle cx="-12" cy="-24" r="19" fill="url(#wool)"/><circle cx="10" cy="-25" r="19" fill="url(#wool)"/><circle cx="30" cy="-16" r="17" fill="url(#wool)"/><circle cx="40" cy="0" r="15" fill="url(#wool)"/><circle cx="30" cy="14" r="16" fill="url(#wool)"/><circle cx="8" cy="18" r="18" fill="url(#wool)"/><circle cx="-14" cy="18" r="18" fill="url(#wool)"/><circle cx="-32" cy="14" r="15" fill="url(#wool)"/><circle cx="-4" cy="2" r="16" fill="url(#wool)"/><circle cx="18" cy="2" r="15" fill="url(#wool)"/></g>
+<g id="legs" fill="#2e241d"><rect x="-26" y="18" width="7" height="26" rx="3.5"/><rect x="-14" y="20" width="7" height="25" rx="3.5"/><rect x="16" y="20" width="7" height="25" rx="3.5"/><rect x="27" y="18" width="7" height="26" rx="3.5"/></g>
+<g id="sh"><ellipse cx="2" cy="46" rx="52" ry="6" fill="#1d3a28" opacity=".22"/><use href="#legs"/><use href="#fl"/>
+<circle cx="-46" cy="-2" r="7" fill="url(#wool)"/>
+<g transform="translate(46 -14) rotate(12)"><ellipse cx="-8" cy="-7" rx="10" ry="4.5" fill="#3a2e26" transform="rotate(-30 -8 -7)"/><ellipse cx="2" cy="2" rx="13" ry="17" fill="url(#face)"/><ellipse cx="17" cy="-1" rx="10" ry="4.5" fill="#3a2e26" transform="rotate(25 17 -1)"/><ellipse cx="17" cy="0" rx="6" ry="2.4" fill="#c98b7a" transform="rotate(25 17 0)"/>
+<circle cx="-3" cy="-13" r="7" fill="url(#wool)"/><circle cx="5" cy="-14" r="6.5" fill="url(#wool)"/>
+<circle cx="-3" cy="0" r="3" fill="#fff"/><circle cx="-2.4" cy=".4" r="1.8" fill="#14100c"/><circle cx="-1.8" cy="-.4" r=".7" fill="#fff"/>
+<circle cx="8" cy="0" r="3" fill="#fff"/><circle cx="8.6" cy=".4" r="1.8" fill="#14100c"/><circle cx="9.2" cy="-.4" r=".7" fill="#fff"/>
+<ellipse cx="3" cy="13" rx="5" ry="3" fill="#1a1410"/><path d="M1 15 q2 2 4 0" stroke="#7a5a4a" stroke-width="1" fill="none"/></g></g>
+<g id="sg"><ellipse cx="0" cy="46" rx="52" ry="6" fill="#1d3a28" opacity=".22"/><use href="#legs"/><use href="#fl"/><circle cx="-46" cy="-4" r="7" fill="url(#wool)"/>
+<g transform="translate(46 18) rotate(55)"><ellipse cx="-8" cy="-6" rx="9" ry="4" fill="#3a2e26" transform="rotate(-30 -8 -6)"/><ellipse cx="2" cy="2" rx="12" ry="16" fill="url(#face)"/><ellipse cx="15" cy="-1" rx="9" ry="4" fill="#3a2e26" transform="rotate(25 15 -1)"/><circle cx="-2" cy="-12" r="6.5" fill="url(#wool)"/><circle cx="6" cy="-13" r="6" fill="url(#wool)"/><path d="M-4 0 q2 2 4 0 M5 0 q2 2 4 0" stroke="#14100c" stroke-width="1.4" fill="none"/></g>
+<g stroke="#4f9a5f" stroke-width="2.5" stroke-linecap="round"><path d="M62 46 l-3 -10 M67 46 l1 -12 M72 46 l4 -9"/></g></g>
+</defs>
+<rect width="600" height="500" fill="url(#sky)"/>
+<g class="cloud" fill="#fff" opacity=".85"><ellipse cx="60" cy="80" rx="46" ry="16"/><ellipse cx="86" cy="68" rx="26" ry="18"/></g><g class="cloud b" fill="#fff" opacity=".7"><ellipse cx="0" cy="150" rx="36" ry="12"/><ellipse cx="18" cy="141" rx="20" ry="13"/></g>
+<circle cx="470" cy="110" r="54" fill="#fff4d6"/><circle cx="470" cy="110" r="40" fill="#ffe3a0"/>
+<path d="M0 250 Q120 200 240 235 T470 220 T600 230 V330 H0Z" fill="#9db98b"/>
+<path d="M0 285 Q150 250 300 280 T600 270 V340 H0Z" fill="#5f8f5c"/>
+<path d="M0 310 Q200 290 380 312 T600 305 V345 H0Z" fill="#2f6a46"/>
+<g transform="translate(345 238) scale(.55)"><use href="#sg"/></g><g transform="translate(255 268) scale(.42) scale(-1 1)"><use href="#sh"/></g><g class="sway" style="animation-duration:6s"><g transform="translate(140 262) scale(1.05)"><use href="#sh"/></g></g>
+<rect x="0" y="335" width="600" height="165" fill="url(#soil)"/>
+<path d="M0 335 H600" stroke="#2f6a46" stroke-width="6"/>
+<g stroke="#e8d8b4" stroke-width="2" fill="none" opacity=".75"><path d="M470 336 C468 370 450 390 455 430 M470 336 C480 372 500 392 498 440 M462 370 C440 380 430 400 420 410 M486 380 C510 388 520 400 530 420"/></g>
+<g class="sway"><path d="M470 336 C466 300 462 280 470 250" stroke="#2f6a46" stroke-width="6" fill="none"/>
+<path d="M470 290 C440 270 430 280 420 262 C445 258 462 268 470 290Z M470 272 C500 250 512 258 522 242 C498 236 480 248 470 272Z" fill="#4f9a5f"/>
+<circle cx="478" cy="258" r="11" fill="#d9472b"/><circle cx="458" cy="282" r="9" fill="#e0573a"/></g>
+<g><use href="#p" x="210" y="365"/><use href="#p" x="236" y="370"/><use href="#p" x="262" y="366"/><use href="#p" x="222" y="352"/><use href="#p" x="248" y="354"/><use href="#p" x="236" y="340"/><use href="#p" x="288" y="372"/><use href="#p" x="185" y="372"/><use href="#p" x="330" y="400"/><use href="#p" x="400" y="430"/><use href="#p" x="120" y="420"/><use href="#p" x="520" y="460"/></g>
+<g fill="#7cc4d8" opacity=".55"><circle cx="330" cy="420" r="3"/><circle cx="342" cy="412" r="2"/><circle cx="410" cy="448" r="3"/><circle cx="130" cy="438" r="2.5"/></g>
+</svg>
+</div>
+</div></section>
+
+<svg class="wave" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 56 V30 Q150 0 300 24 T600 26 T900 20 T1200 28 V56Z" fill="#1f4d36"/></svg>
+<section class="band problem"><div class="in">
+<h2 data-k="pt"></h2>
+<p data-k="pp"></p>
+<div class="stats">
+<div class="stat"><b>~40 <small style="font-size:.45em" data-k="kt"></small></b><span data-k="s1"></span></div>
+<div class="stat"><b>~70%</b><span data-k="s2"></span></div>
+<div class="stat"><b>×28</b><span data-k="s3"></span></div>
+</div>
+<p class="src" data-k="ps"></p>
+</div></section>
+
+<section class="band" id="product"><div class="in grid2">
+<div>
+<h2 data-k="prt"></h2>
+<p data-k="prp"></p>
+<div class="cards">
+<div class="card"><div class="ic" style="color:var(--g)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3 data-k="b1t"></h3><p data-k="b1"></p></div>
+<div class="card"><div class="ic" style="color:var(--g)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg></div><h3 data-k="b2t"></h3><p data-k="b2"></p></div>
+<div class="card"><div class="ic" style="color:var(--g)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><h3 data-k="b3t"></h3><p data-k="b3"></p></div>
+<div class="card"><div class="ic" style="color:var(--g)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7"/></svg></div><h3 data-k="b4t"></h3><p data-k="b4"></p></div>
+</div>
+</div>
+<div class="label">
+<div style="font-weight:600" data-k="lt"></div>
+<div class="npk">9-0-2</div>
+<div style="color:var(--mut);font-size:14px">N – P₂O₅ – K₂O, %</div>
+<dl>
+<dt data-k="d1"></dt><dd data-k="d1v"></dd>
+<dt data-k="d2"></dt><dd data-k="d2v"></dd>
+<dt data-k="d3"></dt><dd data-k="d3v"></dd>
+<dt data-k="d4"></dt><dd data-k="d4v"></dd>
+<dt data-k="d5"></dt><dd><span style="white-space:nowrap">400–600 ₸/кг</span> <span data-k="d5v"></span></dd>
+</dl>
+<div class="note" data-k="ln"></div>
+</div>
+</div></section>
+
+<section class="band" id="process" style="background:var(--card)"><div class="in">
+<h2 data-k="mt"></h2>
+<p data-k="mp"></p>
+<ol class="steps">
+<li><b data-k="m1"></b><span data-k="m1d"></span></li>
+<li><b data-k="m2"></b><span data-k="m2d"></span></li>
+<li><b data-k="m3"></b><span data-k="m3d"></span></li>
+<li><b data-k="m4"></b><span data-k="m4d"></span></li>
+<li><b data-k="m5"></b><span data-k="m5d"></span></li>
+<li class="next"><b data-k="m6"></b><span data-k="m6d"></span></li>
+</ol>
+</div></section>
+
+<section class="band" id="results"><div class="in">
+<h2 data-k="rt"></h2>
+<p data-k="rp"></p>
+<div class="big"><div><b>≈ 100%</b><span data-k="g1"></span></div><div><b>+25%</b><span data-k="g2"></span></div><div><b>−68%</b><span data-k="g3"></span></div><div><b>+28–35%</b><span data-k="g4"></span></div></div>
+<div class="res" id="bars"></div>
+<div class="note" data-k="rn"></div>
+<h3 style="margin-top:36px" data-k="ct"></h3>
+<table class="stack"><thead><tr><th data-k="c_0"></th><th data-k="c_1"></th><th data-k="c_2"></th><th data-k="c_3"></th></tr></thead><tbody id="cmp"></tbody></table>
+<p class="src" data-k="cs"></p>
+</div></section>
+
+<section class="band aiband" id="ai"><div class="in grid2">
+<div class="tool">
+<div class="aihead"><div class="av"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 15c0-5 4-8 8-8s8 3 8 8c-2 3-5 4-8 4s-6-1-8-4z" fill="#1f4d36"/><circle cx="10" cy="13" r="1.6" fill="#f4eee2"/><circle cx="16" cy="13" r="1.6" fill="#f4eee2"/></svg></div><div><h2 style="margin:0;font-size:24px" data-k="at"></h2><div style="font-size:13px;color:#a9d3b8">● <span data-k="on"></span></div></div></div>
+<p data-k="ap"></p>
+<div class="chat" id="chat" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<div class="pic"><label for="img"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/></svg><span data-k="ph"></span></label><input id="img" type="file" accept="image/*"><img id="thumb" class="thumb" hidden alt=""><button type="button" id="clr" hidden style="min-height:36px;padding:0 12px;background:transparent;color:inherit;border-color:rgba(255,255,255,.3)">×</button></div>
+<form class="ask" id="askf" style="margin-top:8px"><input id="q" autocomplete="off" data-kp="aq" aria-label="Question"><button class="p" id="send" data-k="as"></button></form>
+<p class="src" id="aiok" data-k="an"></p>
+</div>
+<div class="tool">
+<h2 data-k="kt2"></h2>
+<p data-k="kp"></p>
+<label for="area" data-k="ka"></label>
+<div style="display:flex;gap:8px"><input id="area" type="number" min="0" step="any" value="100" inputmode="decimal"><select id="unit" style="width:120px" aria-label="unit"><option value="m">м²</option><option value="ha" data-k="ha"></option></select></div>
+<label data-k="kr"></label>
+<div class="seg" id="rate"><button type="button" data-r="100" aria-pressed="false" data-k="r1"></button><button type="button" data-r="200" aria-pressed="true" data-k="r2"></button><button type="button" data-r="300" aria-pressed="false" data-k="r3"></button></div>
+<div class="out" id="kg"></div>
+<div id="cost" style="font-weight:600"></div>
+<div id="nkg" style="color:var(--mut);font-size:15px"></div>
+<p class="src" data-k="kn"></p>
+</div>
+</div></section>
+
+<section class="band" id="proof"><div class="in">
+<h2 data-k="pr_t"></h2>
+<p data-k="pr_p"></p>
+<div class="ba">
+<figure><img src="img/organic.jpg" alt="" data-ka="pr_a1" loading="lazy" width="900" height="675"><figcaption data-k="pr_c1"></figcaption></figure>
+<figure><img src="img/wool.jpg" alt="" data-ka="pr_a2" loading="lazy" width="900" height="675"><figcaption data-k="pr_c2"></figcaption></figure>
+</div>
+<p class="src" data-k="pr_s"></p>
+<div class="g3">
+<div class="card"><b class="bn">73%</b><p data-k="pr_f"></p></div>
+<div class="card"><img src="img/pots.jpg" alt="" data-ka="pr_a3" loading="lazy" class="pot"><p data-k="pr_pot"></p></div>
+<div class="card empty"><h3 data-k="pr_rt"></h3><p data-k="pr_rp"></p><a class="btn s" href="#contact" data-k="pr_rb"></a></div>
+</div>
+</div></section>
+
+<section class="band" id="map" style="background:var(--card)"><div class="in">
+<h2 data-k="mp_t"></h2>
+<p data-k="mp_p"></p>
+<div class="grid2">
+<div><div id="lmap" role="region" data-ka="mp_t"></div><div class="legend"><span><i style="background:#d9472b"></i><span data-k="mp_l1"></span></span><span><i style="background:#1f4d36"></i><span data-k="mp_l2"></span></span></div></div>
+<div>
+<ul class="plist" id="mlist"></ul>
+<form id="wf" class="tool" novalidate>
+<h3 data-k="wf_t"></h3>
+<div class="row2"><div><label for="wreg" data-k="wf_r"></label><select id="wreg"></select></div><div><label for="wkg" data-k="wf_k"></label><input id="wkg" type="number" min="1" inputmode="numeric" required></div></div>
+<label for="wph" data-k="f2"></label><input id="wph" type="tel" required autocomplete="tel">
+<div class="err" id="wer"></div>
+<button class="p" data-k="wf_b"></button>
+<div class="ok" id="wok" hidden role="status"></div>
+</form>
+</div>
+</div>
+<p class="src" data-k="mp_s"></p>
+</div></section>
+
+<section class="band" id="cabinet"><div class="in">
+<h2 data-k="cb_t"></h2>
+<p data-k="cb_p"></p>
+<div class="grid2">
+<form class="tool" id="cf">
+<div class="row2"><div><label for="ccrop" data-k="cb_c"></label><select id="ccrop"></select></div><div><label for="csoil" data-k="cb_s"></label><select id="csoil"></select></div></div>
+<div class="row2"><div><label for="carea" data-k="cb_a"></label><input id="carea" type="number" min="0.01" step="any" value="1" inputmode="decimal"></div><div><label for="cmon" data-k="cb_m"></label><select id="cmon"></select></div></div>
+<div style="margin-top:16px"><button class="p" data-k="cb_go"></button></div>
+<p class="src" data-k="cb_n"></p>
+</form>
+<div class="tool" id="cplan">
+<h3 data-k="cb_rt"></h3>
+<div id="cbase"><p style="color:var(--mut)" data-k="cb_e"></p></div>
+<div id="cai" class="aitxt" hidden></div>
+<div class="row-b"><button type="button" class="s" id="csave" hidden data-k="cb_sv"></button></div>
+<h3 style="margin-top:20px" data-k="cb_st"></h3>
+<ul class="plist" id="clist"></ul>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="order" style="background:var(--card)"><div class="in">
+<h2 data-k="o_t"></h2>
+<p data-k="o_p"></p>
+<div class="grid2">
+<div class="tool">
+<label data-k="o_pk"></label>
+<div class="seg" id="packs"><button type="button" data-q="5" aria-pressed="false">5 kg</button><button type="button" data-q="25" aria-pressed="true">25 kg</button><button type="button" data-q="50" aria-pressed="false">50 kg</button><button type="button" data-q="1000" aria-pressed="false">1 t</button></div>
+<div class="row2"><div><label for="oqty" data-k="o_q"></label><input id="oqty" type="number" min="1" value="25" inputmode="numeric"></div><div><label for="oreg" data-k="f3"></label><select id="oreg"></select></div></div>
+<div class="out" id="otot"></div>
+<dl class="olines"><dt data-k="o_l1"></dt><dd id="o1"></dd><dt data-k="o_l2"></dt><dd id="o2"></dd></dl>
+<p class="src" data-k="o_n"></p>
+</div>
+<div class="tool">
+<h3 data-k="o_h"></h3>
+<p data-k="o_hp"></p>
+<div class="obtn"><a class="btn p" id="owa" href="#order" data-k="o_wa"></a><a class="btn s" id="okp" href="#order" data-k="o_kp"></a><button type="button" class="s" id="ocp" data-k="o_cp"></button></div>
+<div class="ok" id="ost" hidden role="status"></div>
+<div class="note" data-k="o_cfg"></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="blog"><div class="in">
+<h2 data-k="bl_t"></h2>
+<p data-k="bl_p"></p>
+<div class="g3" id="bloglist"></div>
+<p class="src"><a href="https://t.me/" id="tglink" hidden data-k="tg_l"></a></p>
+</div></section>
+
+<section class="band" id="faq"><div class="in" style="max-width:860px">
+<h2 data-k="ft"></h2>
+<div id="faql"></div>
+</div></section>
+
+<section class="band" id="contact" style="background:var(--card)"><div class="in grid2">
+<div><h2 data-k="ot"></h2><p data-k="op"></p><div class="note" data-k="od"></div></div>
+<form id="of" novalidate>
+<div class="row2">
+<div><label for="fn" data-k="f1"></label><input id="fn" required autocomplete="name"><div class="err" id="e_fn"></div></div>
+<div><label for="fp" data-k="f2"></label><input id="fp" required type="tel" autocomplete="tel"><div class="err" id="e_fp"></div></div>
+</div>
+<div class="row2">
+<div><label for="fr" data-k="f3"></label><input id="fr"></div>
+<div><label for="fv" data-k="f4"></label><input id="fv" type="number" min="1" inputmode="numeric"></div>
+</div>
+<label for="fm" data-k="f5"></label><textarea id="fm" rows="3"></textarea>
+<div style="margin-top:14px"><button class="p" data-k="f6"></button></div>
+<div id="ok" class="ok" hidden role="status"></div>
+</form>
+</div></section>
+</main>
+<footer class="band"><div class="in"><p data-k="ft1"></p><p data-k="ft2" style="color:#9a9384"></p></div></footer>
+
+<script>
+{
+// ===== CONFIG: fill these in to switch on ordering =====
+// whatsapp: number in international format, digits only, e.g. "77001234567"
+// kaspi: your Kaspi payment link (https://...), from Kaspi Pay / Kaspi QR after seller registration
+// telegram: your bot username without @, e.g. "bioqoi_bot"
+const CONFIG={whatsapp:"",kaspi:"",telegram:""};
+const T={
+kz:{kick:"Бурабайда сыналған қазақстандық жоба",mn1:"күн бойы азот береді",mn2:"су тиімділігі",g1:"өнім коммерциялық тыңайтқышпен тең",g2:"су пайдалану тиімділігі",g3:"азот шайылуы (қапталған карбамидке қарағанда)",g4:"құрғақ кезеңде артық ылғал",on:"ИИ негізінде",ph:"Өсімдік фотосын жіберу",phq:"Осы өсімдікке не болған? BioQoi көмектесе ме?",n1:"Өнім",n2:"Қалай жасалады",n3:"Нәтижелер",n4:"ИИ-кеңесші",n5:"Сұрақтар",n6:"Байланыс",
+h1:"Қой жүнінен – құнарлы топыраққа",hl:"BioQoi – далаға тасталатын қой жүнінен жасалған органикалық тыңайтқыш түйіршіктері. Азотты баяу береді, ылғалды ұстайды, қалдықты азайтады.",
+c1:"Сұраныс қалдыру",c2:"ИИ-кеңесшіден сұрау",alt:"Дала, қойлар және топырақтағы жүн түйіршіктері",
+pt:"Мәселе: жүн далада шіріп жатыр",pp:"Қырқылған жүннің көп бөлігі нарықта сатылмайды. Фермерлер оны көмеді, өртейді немесе тастайды. Шірінді жүн метан бөледі, ал фермер одан бір тиын да алмайды.",
+kt:"мың т",s1:"Қазақстанда жылына өндірілетін қой жүні",s2:"өңделмей, кәдеге жаратылмай қалады",s3:"метан көмірқышқыл газынан 100 жыл ішінде соншалық күшті жылытады",
+ps:"Дереккөздер: жоба материалдары, ҚР АШМ (2023), IPCC AR5 (2014).",
+prt:"Өнім",prp:"Жуылған, кептірілген және престелген қой жүні – иіссіз, тасымалдауға оңай түйіршіктер. Кератин ақуызы топырақта біртіндеп ыдырап, азотты маусым бойы береді.",
+b1t:"Баяу азот",b1:"Жоба тәжірибесінде 90 күнде азоттың ~52 %-ы босады. Шайылу аз.",b2t:"Ылғал ұстайды",b2:"21 күндік құрғақ кезеңде топырақ 28–35 % артық ылғал сақтады.",b3t:"Жергілікті шикізат",b3:"Қазақстандық фермалардың қалдық жүні. Импорт қажет емес.",b4t:"Таза және иіссіз",b4:"Сынамаларда E. coli мен Salmonella табылған жоқ.",
+lt:"Өнім жапсырмасы",d1:"Шикізат",d1v:"Жуылған қой жүні",d2:"Пішіні",d2v:"Түйіршік, ∅ 8–10 мм",d3:"Ылғалдылық",d3v:"< 8 %",d4:"Мөлшер",d4v:"100–300 кг/га",d5:"Баға",d5v:"(болжамды)",
+ln:"N-P-K = 9-0-2 (фосфорсыз, аздап калий). Ертерек материалдарда 9-2-0 деп қате жазылған. Жоба материалдарында түйіршік суды өз салмағынан 20 есеге дейін сіңіреді делінген – бұл өндірушілердің мәлімдемесі, біз әлі өз өлшемімізбен растаған жоқпыз.",
+mt:"Қалай жасалады",mp:"Жобада сипатталған өндіріс процесі (өнеркәсіптік стандарт емес):",
+m1:"Жинау және сұрыптау",m1d:"Фермалардан қалдық жүн, көзбен бағалау",m2:"Жуу",m2d:"0,5 % сода ерітіндісі, 60 °C, 40 минут",m3:"Кептіру",m3d:"80 °C, ылғалдылық 8 %-дан төмен",m4:"Ұнтақтау",m4d:"6 мм електен өткізу",m5:"Түйіршіктеу және қаптау",m5d:"Престеу 120 °C, ∅ 8–10 мм",m6:"Келесі кезең: биокөмір + цеолит",m6d:"Қоспа әзірленуде, құрамы әлі өлшенбеген",
+rt:"Бурабайдағы тәжірибе нәтижелері",rp:"2025 жылы IQanat High School (Бурабай) жылыжайы мен даласында қызанақпен жүргізілген мектеп зерттеуі. Нәтижелер алдын ала, бір маусымдық.",
+rn:"Маңызды: жүн түйіршіктері өнімді коммерциялық тыңайтқышпен бірдей деңгейде берді (айырмашылық статистикалық маңызсыз). Өнім өсімі тек тыңайтқышсыз бақылаумен салыстырғанда.",
+ct:"Нарықтағы баламалармен салыстыру",c_0:"Өнім",c_1:"N-P-K",c_2:"Баға, ₸/кг",c_3:"Ерекшелігі",cs:"Бағалар – жоба материалдарындағы шамамен алынған мәндер.",
+at:"BioQoi ИИ-кеңесшісі",ap:"Тыңайтқыш, мөлшер немесе жоба туралы сұраңыз. Кеңесші тек жобаның тексерілген деректеріне сүйенеді.",aq:"Сұрағыңызды жазыңыз…",as:"Сұрау",
+an:"Жауапты жасанды интеллект құрастырады. Агрономиялық шешім алдында маманмен ақылдасыңыз.",
+kt2:"Мөлшер калькуляторы",kp:"Жобада ұсынылған норма: 100–300 кг/га (1 м²-ге 10–30 г).",ka:"Алаң",ha:"га",kr:"Норма",r1:"Төмен · 100",r2:"Орташа · 200",r3:"Жоғары · 300",
+kn:"Құны болжамды бағамен (400–600 ₸/кг) есептелді. Азот = түйіршік салмағының 9 %-ы.",
+ft:"Жиі қойылатын сұрақтар",
+ot:"Сұраныс қалдыру",op:"Көлемді, аймақты көрсетіңіз – жоба командасы сізбен байланысады.",od:"Бұл демо-форма: деректер ешқайда жіберілмейді және сақталмайды.",
+f1:"Аты-жөні *",f2:"Телефон *",f3:"Аймақ",f4:"Көлем, кг",f5:"Хабарлама",f6:"Жіберу",
+req:"Міндетті өріс",okm:"Рақмет, {n}! Сұраныс демо-режимде қабылданды. Ол нақты жіберілген жоқ: сайтқа пошта немесе сервер әлі қосылмаған.",
+ft1:"BioQoi – қой жүнінен органикалық тыңайтқыш жасау жобасы. Қазақстан, 2025–2026.",ft2:"Сайт «Жасанды интеллект негіздері» пәні бойынша ИИ көмегімен жасалды.",
+kgu:"кг",cost:"Құны: {a}–{b} ₸",nk:"Таза азот: {n} кг",
+bars:[["Өнім, кг/м² (жылыжай)","BioQoi 10 %: 6,71","Коммерциялық тыңайтқыш: 6,73",6.71,6.73,8],["Су тиімділігі, кг өнім/м³ су","BioQoi: 6,4","Бақылау: 5,1",6.4,5.1,8],["Азот шайылуы, кг/га (аз – жақсы)","BioQoi: 7","Қапталған карбамид: 22",7,22,25],["Дала өнімі, жаңбырсыз кезең","BioQoi: +22 %","Тыңайтқышсыз: 100 %",122,100,130]],
+cmp:[["BioQoi","9-0-2","400–600","Жергілікті, баяу азот, ылғал ұстайды",1],["Биогумус (құрт компосты)","2-1-1","~120","Арзан"],["Вермикомпост ерітіндісі","3-3-1","~150","Сұйық"],["Көң түйіршігі (ЕО)","4-3-3","~1 300","Импорт, EU Bio"]],
+chips:["Қызанаққа қанша салу керек?","N-P-K 9-0-2 нені білдіреді?","Иісі бола ма?","Қай топыраққа келмейді?"],
+faq:[["BioQoi деген не?","Жуылған қой жүнінен престелген органикалық тыңайтқыш түйіршіктері. Азотты баяу береді және топырақта ылғалды ұстауға көмектеседі."],["Құрамында не бар?","Сыналған өнім – тек жуылған жүн (кератин ақуызы). N-P-K = 9-0-2. Биокөмір мен цеолит қосылған нұсқа – жобаның келесі кезеңі, оның құрамы әлі өлшенбеген."],["Қалай қолданады?","Жоба нормасы: 100–300 кг/га немесе 1 м²-ге 10–30 г, топыраққа ~10 см тереңдікке араластырады. Ерте өсу үшін тез әсер ететін органикамен (мысалы, биогумус) бірге қолдануға болады."],["Иісі бар ма?","Дұрыс жуылып, кептірілген түйіршіктің иісі жоқ. Жобадағы фермерлер тесті де осыны көрсетті."],["Шектеулері қандай?","Ауыр сазды топырақта артық ылғал жиналуы мүмкін. Нәтижелер бір маусымдық, ұзақ мерзімді әсері әлі зерттелуде. Шикі жүнде мал дәрісінің қалдығы болмауы үшін жуу маңызды."],["Сертификат бар ма?","Жоқ. Жүн түйіршіктеріне арналған ұлттық стандарт әлі жоқ. Сайттағы деректер – жобаның зерттеу нәтижелері, кепілдік емес."],["Толығырақ қалай білуге болады?","Төмендегі формаға сұраныс қалдырыңыз немесе ИИ-кеңесшіден сұраңыз."]]},
+ru:{kick:"Казахстанский проект, испытанный в Бурабае",mn1:"дней отдаёт азот",mn2:"эффективность воды",g1:"урожай на уровне коммерческого удобрения",g2:"эффективность использования воды",g3:"вымывание азота (против карбамида в оболочке)",g4:"больше влаги в засуху",on:"на базе ИИ",ph:"Отправить фото растения",phq:"Что с этим растением? Поможет ли BioQoi?",n1:"Продукт",n2:"Как делается",n3:"Результаты",n4:"ИИ-консультант",n5:"Вопросы",n6:"Контакты",
+h1:"Из овечьей шерсти – в плодородную почву",hl:"BioQoi – гранулы органического удобрения из овечьей шерсти, которую обычно выбрасывают. Медленно отдают азот, удерживают влагу и сокращают отходы.",
+c1:"Оставить заявку",c2:"Спросить ИИ-консультанта",alt:"Степь, овцы и гранулы из шерсти в почве",
+pt:"Проблема: шерсть гниёт в степи",pp:"Большая часть состриженной шерсти не находит покупателя. Фермеры закапывают, сжигают или выбрасывают её. Гниющая шерсть выделяет метан, а фермер ничего не зарабатывает.",
+kt:"тыс. т",s1:"овечьей шерсти производится в Казахстане за год",s2:"остаётся непереработанной",s3:"во столько раз метан сильнее CO₂ как парниковый газ за 100 лет",
+ps:"Источники: материалы проекта, МСХ РК (2023), IPCC AR5 (2014).",
+prt:"Продукт",prp:"Мытая, высушенная и прессованная овечья шерсть – гранулы без запаха, удобные для перевозки. Белок кератин постепенно разлагается в почве и отдаёт азот весь сезон.",
+b1t:"Медленный азот",b1:"В опыте проекта за 90 дней высвободилось ~52 % азота. Меньше вымывания.",b2t:"Держит влагу",b2:"За 21 сухой день почва сохранила на 28–35 % больше влаги.",b3t:"Местное сырьё",b3:"Отходы шерсти казахстанских ферм. Импорт не нужен.",b4t:"Чисто и без запаха",b4:"В пробах не обнаружены E. coli и Salmonella.",
+lt:"Этикетка продукта",d1:"Сырьё",d1v:"Мытая овечья шерсть",d2:"Форма",d2v:"Гранулы, ∅ 8–10 мм",d3:"Влажность",d3v:"< 8 %",d4:"Норма",d4v:"100–300 кг/га",d5:"Цена",d5v:"(ориентировочно)",
+ln:"N-P-K = 9-0-2 (без фосфора, немного калия). В ранних материалах ошибочно указано 9-2-0. В материалах проекта сказано, что гранулы впитывают воду до 20 раз больше своего веса – это заявление производителей, собственным измерением мы его пока не подтвердили.",
+mt:"Как делается",mp:"Процесс производства, описанный в проекте (не отраслевой стандарт):",
+m1:"Сбор и сортировка",m1d:"Отходы шерсти с ферм, визуальная оценка",m2:"Мойка",m2d:"Раствор соды 0,5 %, 60 °C, 40 минут",m3:"Сушка",m3d:"80 °C, влажность ниже 8 %",m4:"Измельчение",m4d:"Через сито 6 мм",m5:"Гранулирование и упаковка",m5d:"Прессование при 120 °C, ∅ 8–10 мм",m6:"Следующий этап: биоуголь + цеолит",m6d:"Смесь в разработке, состав ещё не измерен",
+rt:"Результаты опыта в Бурабае",rp:"Школьное исследование 2025 года с томатами в теплице и в поле IQanat High School (Бурабай). Результаты предварительные, за один сезон.",
+rn:"Важно: гранулы дали урожай на уровне коммерческого удобрения (разница статистически незначима). Прирост урожая – только по сравнению с контролем без удобрений.",
+ct:"Сравнение с аналогами на рынке",c_0:"Продукт",c_1:"N-P-K",c_2:"Цена, ₸/кг",c_3:"Особенность",cs:"Цены – приблизительные значения из материалов проекта.",
+at:"ИИ-консультант BioQoi",ap:"Спросите об удобрении, дозировке или проекте. Консультант опирается только на проверенные данные проекта.",aq:"Напишите вопрос…",as:"Спросить",
+an:"Ответ составляет искусственный интеллект. Перед агрономическим решением посоветуйтесь со специалистом.",
+kt2:"Калькулятор дозы",kp:"Норма проекта: 100–300 кг/га (10–30 г на 1 м²).",ka:"Площадь",ha:"га",kr:"Норма",r1:"Низкая · 100",r2:"Средняя · 200",r3:"Высокая · 300",
+kn:"Стоимость по ориентировочной цене (400–600 ₸/кг). Азот = 9 % массы гранул.",
+ft:"Частые вопросы",
+ot:"Оставить заявку",op:"Укажите объём и регион – команда проекта свяжется с вами.",od:"Это демо-форма: данные никуда не отправляются и не сохраняются.",
+f1:"Имя *",f2:"Телефон *",f3:"Регион",f4:"Объём, кг",f5:"Сообщение",f6:"Отправить",
+req:"Обязательное поле",okm:"Спасибо, {n}! Заявка принята в демо-режиме. На самом деле она не отправлена: почта или сервер к сайту ещё не подключены.",
+ft1:"BioQoi – проект органического удобрения из овечьей шерсти. Казахстан, 2025–2026.",ft2:"Сайт создан с помощью ИИ по предмету «Основы искусственного интеллекта».",
+kgu:"кг",cost:"Стоимость: {a}–{b} ₸",nk:"Чистый азот: {n} кг",
+bars:[["Урожай, кг/м² (теплица)","BioQoi 10 %: 6,71","Коммерческое удобрение: 6,73",6.71,6.73,8],["Эффективность воды, кг урожая/м³","BioQoi: 6,4","Контроль: 5,1",6.4,5.1,8],["Вымывание азота, кг/га (меньше – лучше)","BioQoi: 7","Карбамид в оболочке: 22",7,22,25],["Урожай в поле, без дождей","BioQoi: +22 %","Без удобрений: 100 %",122,100,130]],
+cmp:[["BioQoi","9-0-2","400–600","Местный, медленный азот, держит влагу",1],["Биогумус (вермикомпост)","2-1-1","~120","Дёшево"],["Раствор вермикомпоста","3-3-1","~150","Жидкий"],["Гранулы навоза (ЕС)","4-3-3","~1 300","Импорт, EU Bio"]],
+chips:["Сколько вносить под томаты?","Что значит N-P-K 9-0-2?","Есть ли запах?","Каким почвам не подходит?"],
+faq:[["Что такое BioQoi?","Гранулы органического удобрения из мытой овечьей шерсти. Медленно отдают азот и помогают почве удерживать влагу."],["Что входит в состав?","Испытанный продукт – только мытая шерсть (белок кератин). N-P-K = 9-0-2. Вариант с биоуглём и цеолитом – следующий этап проекта, его состав ещё не измерен."],["Как применять?","Норма проекта: 100–300 кг/га или 10–30 г на 1 м², заделать в почву на ~10 см. Для раннего роста можно сочетать с быстродействующей органикой (например, биогумусом)."],["Есть ли запах?","У правильно вымытых и высушенных гранул запаха нет. Это подтвердил и тест с фермерами в проекте."],["Какие ограничения?","В тяжёлых глинистых почвах возможен застой влаги. Результаты за один сезон, долгосрочное влияние ещё изучается. Важно отмывать шерсть от остатков ветпрепаратов."],["Есть ли сертификат?","Нет. Национального стандарта для шерстяных гранул пока нет. Данные на сайте – результаты исследования проекта, а не гарантия."],["Как узнать больше?","Оставьте заявку в форме ниже или спросите ИИ-консультанта."]]}};
+const FACTS=`BioQoi project facts (only source of truth):
+- Product: organic fertilizer pellets pressed from washed sheep wool, diameter 8-10 mm, moisture <8%. N-P-K 9-0-2 (some older project slides wrongly said 9-2-0). Tested product is pure wool. A version mixed with biochar and zeolite is a planned next stage; its composition is not yet measured.
+- Process (project description): collect and sort waste wool; wash in 0.5% soda (Na2CO3) solution at 60 C for 40 min; dry at 80 C to <8% moisture; grind through 6 mm sieve; pelletize at 120 C; package.
+- Indicative price 400-600 KZT/kg (not final). Application rate 100-300 kg/ha (10-30 g per m2), mix into soil ~10 cm. For fast early growth combine with quick organic N (e.g. blood meal ~10% or biohumus solution).
+- Kazakhstan produces ~40 thousand t wool/yr, ~70% unprocessed. Methane GWP100 = 28x CO2 (IPCC AR5).
+- 2025 school study at IQanat High School, Burabay (greenhouse + field, tomato Big Beef), one season, preliminary: yield 6.71 kg/m2 with 10% wool pellets vs 6.73 with commercial fertilizer (no significant difference); with pellets + blood meal 7.45. Water use efficiency 6.4 vs 5.1 kg/m3 for control. Field plots without rain: +22% yield vs unfertilized control. Soil kept 28-35% more moisture over a 21-day dry spell. ~38% of N released in 60 days, ~52% in 90 days. N leaching 7 kg/ha vs 22 kg/ha for coated urea. No E. coli or Salmonella found. Farmers found no odor. 73% of 22 interviewed farmers would try it.
+- Project materials state pellets absorb water up to 20x their weight; this is a producer claim, not yet confirmed by the project's own measurement.
+- Limitations: heavy clay soils may waterlog; results are one season; long-term effects unknown; wool must be washed to remove veterinary drug residues; no national standard or certification exists yet.
+- Comparison (approx. prices): biohumus 2-1-1 ~120 KZT/kg; vermicompost solution 3-3-1 ~150 KZT/kg; EU manure pellets 4-3-3 ~1300 KZT/kg.
+- There is no public phone, address or certificate. Inquiries go through the site form (demo).`;
+T.en={};
+const ADD={
+kz:{n7:"Дәлел",n8:"Карта",n9:"Кабинет",n10:"Тапсырыс",n11:"Блог",
+pr_t:"Нақты тәжірибеден фото",pr_p:"Бурабайдағы IQanat High School жылыжайында бір уақытта түсірілген екі науа. Фото – жоба презентациясынан.",
+pr_c1:"Топырақ + органикалық тыңайтқыш",pr_c2:"Топырақ + BioQoi жүн түйіршіктері",pr_a1:"Органикалық тыңайтқыш қосылған науадағы қызанақ көшеттері",pr_a2:"Жүн түйіршіктері қосылған науадағы қызанақ көшеттері",pr_a3:"Жүн түйіршіктері салынған құмыралар",
+pr_s:"Бұл бір сәттегі көрініс, статистикалық дәлел емес. Сандық нәтижелер жоғарыдағы «Нәтижелер» бөлімінде.",
+pr_f:"Жоба аясында сұхбат берген 22 фермердің 73 %-ы жүн тыңайтқышын келесі екі маусымда қолдануға дайын екенін айтты.",
+pr_pot:"Тәжірибенің басы: түйіршіктер құмыраларға салынды (2025).",
+pr_rt:"Фермерлер пікірі",pr_rp:"Әзірге жарияланған пікір жоқ. Алғашқы пайдаланушылардың пікірі мен «бұрын/кейін» фотолары олардың рұқсатымен осында қосылады.",pr_rb:"Пікір қалдыру",
+mp_t:"Жүн тапсыру картасы",mp_p:"Жобада ұсынылған «Жүн банкі» жоспары бойынша әр облыс орталығында қалдық жүнді қабылдау пункті ашылуы керек. Қызыл нүкте – тәжірибе алаңы.",
+mp_l1:"Тәжірибе алаңы (Бурабай)",mp_l2:"Жоспарланған қабылдау пункті (әлі ашылмаған)",
+mp_s:"Пункттер әлі жұмыс істемейді. Жобада тапсырылған жүнге килосына 30–40 ₸ бонус төлеу ұсынылған – бұл ұсыныс, бекітілген баға емес.",
+wf_t:"Жүн тапсырғыңыз келе ме?",wf_r:"Облыс",wf_k:"Жүн көлемі, кг",wf_b:"Өтінім қалдыру",
+wfok:"Рақмет! Өтінім демо-режимде қабылданды: {k} кг, {r}. Нақты жіберілген жоқ.",
+cb_t:"Фермер кабинеті",cb_p:"Дақылды, топырақты және алаңды таңдаңыз. Сайт жоба нормасы бойынша негізгі есеп шығарады, ал ИИ оны түсіндіріп, жоспар құрады. Жоспарлар осы браузерде сақталады.",
+cb_c:"Дақыл",cb_s:"Топырақ",cb_a:"Алаң, га",cb_m:"Себу / отырғызу айы",cb_go:"ИИ жоспар жасау",
+cb_n:"Норма таңдау ережесі жоба нормасы (100–300 кг/га) ішінде алынған. Шешім алдында агрономмен ақылдасыңыз.",
+cb_rt:"Жоспар",cb_e:"Сол жақтағы форманы толтырып, «ИИ жоспар жасау» батырмасын басыңыз.",cb_sv:"Жоспарды сақтау",cb_st:"Сақталған жоспарлар",cb_none:"Әзірге жоқ.",cb_del:"Өшіру",
+cb_rate:"Норма",cb_need:"Қажет BioQoi",cb_costl:"Болжамды құны",cb_when:"Қашан салу",cb_whenv:"{m} айында, себу/отырғызу алдында топыраққа ~10 см тереңдікке араластыру",
+cb_wclay:"Сазды топырақта артық ылғал жиналуы мүмкін, сондықтан норма төмен алынды.",cb_wfast:"Бұл дақылға ерте кезеңде тез азот керек: түйіршікті биогумус ерітіндісімен немесе ~10 % қан ұнымен бірге қолдану ұсынылады.",
+cb_wsand:"Құмды топырақта түйіршіктің ылғал ұстау қасиеті пайдалы болуы мүмкін.",cb_ai:"ИИ ұсынысы",cb_aioff:"ИИ қолжетімсіз, тек негізгі есеп көрсетілді.",
+o_t:"Тапсырыс беру",o_p:"Көлемді және аймақты таңдаңыз. Сайт тауар мен жеткізудің болжамды құнын есептейді, тапсырысты WhatsApp немесе Kaspi арқылы жіберуге болады.",
+o_pk:"Қаптама (ұсынылатын өлшемдер)",o_q:"Көлем, кг",o_l1:"Тауар (400–600 ₸/кг)",o_l2:"Жеткізу (үлгі тариф)",
+o_n:"Баға – болжамды. Жеткізу тарифі – үлгі: Ақмола облысынан қашықтыққа қарай үш аймақ, нақты тасымалдаушы бағасы емес.",
+o_h:"Тапсырысты жіберу",o_hp:"WhatsApp батырмасы тапсырыс мәтінін дайындап ашады. Kaspi арқылы төлем сатушы ретінде тіркелгеннен кейін ғана іске қосылады.",
+o_wa:"WhatsApp арқылы тапсыру",o_kp:"Kaspi арқылы төлеу",o_cp:"Мәтінді көшіру",o_cpd:"Тапсырыс мәтіні көшірілді.",
+o_cfg:"WhatsApp нөмірі мен Kaspi сілтемесі әлі қосылмаған. Оларды index.html файлындағы CONFIG бөліміне жазыңыз.",o_nocfg:"Бұл батырма әлі қосылмаған: CONFIG ішіне нөмір немесе сілтеме қажет.",
+o_msg:"Сәлеметсіз бе! BioQoi тапсырысы: {q} кг, {r}. Сайттағы болжамды құны: {a}–{b} ₸ (жеткізу қоса).",
+bl_t:"Блог",bl_p:"Жоба деректеріне негізделген мақалалар.",bl_r:"Оқу →",tg_l:"Telegram-дағы BioQoi кеңесшісі",
+blog:[["wool-fertilizer","Қой жүні қалай тыңайтқышқа айналады","Кератин, баяу азот және 9-0-2 формуласы туралы қарапайым тілмен."],["organic-compare","Органикалық тыңайтқыштарды салыстыру","Биогумус, вермикомпост, көң түйіршігі және жүн: құрамы мен бағасы."],["burabay-trial","Бурабай тәжірибесі: 2025 жылғы нәтижелер","Қызанақпен жүргізілген тәжірибе не көрсетті және оның шектеулері."]],
+crops:[["tomato","Қызанақ"],["cucumber","Қияр"],["potato","Картоп"],["wheat","Бидай"],["cabbage","Қырыққабат",1],["leafy","Жапырақты көкөніс",1],["berries","Құлпынай"]],
+soils:[["black","Қара топырақ",150],["chestnut","Каштан топырақ",200],["sandy","Құмды",250,"s"],["clay","Ауыр сазды",100,"c"]],
+months:["Наурыз","Сәуір","Мамыр","Маусым","Шілде","Тамыз","Қыркүйек"]},
+ru:{n7:"Доказательства",n8:"Карта",n9:"Кабинет",n10:"Заказ",n11:"Блог",
+pr_t:"Фото реального опыта",pr_p:"Два лотка, снятые в одно время в теплице IQanat High School (Бурабай). Фото – из презентации проекта.",
+pr_c1:"Почва + органическое удобрение",pr_c2:"Почва + шерстяные гранулы BioQoi",pr_a1:"Рассада томатов в лотке с органическим удобрением",pr_a2:"Рассада томатов в лотке с шерстяными гранулами",pr_a3:"Горшки с шерстяными гранулами",
+pr_s:"Это вид в один момент, а не статистическое доказательство. Количественные результаты – в разделе «Результаты» выше.",
+pr_f:"73 % из 22 фермеров, опрошенных в рамках проекта, готовы применять шерстяное удобрение в следующие два сезона.",
+pr_pot:"Начало опыта: гранулы заложены в горшки (2025).",
+pr_rt:"Отзывы фермеров",pr_rp:"Опубликованных отзывов пока нет. Отзывы первых пользователей и фото «до/после» появятся здесь с их согласия.",pr_rb:"Оставить отзыв",
+mp_t:"Карта приёма шерсти",mp_p:"По предложенному в проекте плану «Банк шерсти» в каждом областном центре должен открыться пункт приёма отходов шерсти. Красная точка – опытный участок.",
+mp_l1:"Опытный участок (Бурабай)",mp_l2:"Планируемый пункт приёма (ещё не открыт)",
+mp_s:"Пункты пока не работают. В проекте предложен бонус 30–40 ₸ за кг сданной шерсти – это предложение, а не утверждённая цена.",
+wf_t:"Хотите сдать шерсть?",wf_r:"Область",wf_k:"Объём шерсти, кг",wf_b:"Оставить заявку",
+wfok:"Спасибо! Заявка принята в демо-режиме: {k} кг, {r}. На самом деле она не отправлена.",
+cb_t:"Кабинет фермера",cb_p:"Выберите культуру, почву и площадь. Сайт сделает базовый расчёт по норме проекта, а ИИ объяснит его и составит план. Планы сохраняются в этом браузере.",
+cb_c:"Культура",cb_s:"Почва",cb_a:"Площадь, га",cb_m:"Месяц посева / посадки",cb_go:"Составить ИИ-план",
+cb_n:"Правило выбора нормы взято в пределах нормы проекта (100–300 кг/га). Перед решением посоветуйтесь с агрономом.",
+cb_rt:"План",cb_e:"Заполните форму слева и нажмите «Составить ИИ-план».",cb_sv:"Сохранить план",cb_st:"Сохранённые планы",cb_none:"Пока нет.",cb_del:"Удалить",
+cb_rate:"Норма",cb_need:"Нужно BioQoi",cb_costl:"Ориентировочная стоимость",cb_when:"Когда вносить",cb_whenv:"В {m}, перед посевом/посадкой заделать в почву на ~10 см",
+cb_wclay:"В глинистой почве возможен застой влаги, поэтому норма снижена.",cb_wfast:"Этой культуре рано нужен быстрый азот: гранулы рекомендуется сочетать с раствором биогумуса или ~10 % кровяной муки.",
+cb_wsand:"На песчаной почве влагоудерживающее свойство гранул может быть полезным.",cb_ai:"Рекомендация ИИ",cb_aioff:"ИИ недоступен, показан только базовый расчёт.",
+o_t:"Оформить заказ",o_p:"Выберите объём и регион. Сайт посчитает ориентировочную стоимость товара и доставки, заказ можно отправить через WhatsApp или Kaspi.",
+o_pk:"Упаковка (предлагаемые размеры)",o_q:"Объём, кг",o_l1:"Товар (400–600 ₸/кг)",o_l2:"Доставка (пример тарифа)",
+o_n:"Цена ориентировочная. Тариф доставки – пример: три зоны по удалённости от Акмолинской области, не цена реального перевозчика.",
+o_h:"Отправить заказ",o_hp:"Кнопка WhatsApp откроет чат с готовым текстом заказа. Оплата через Kaspi заработает только после регистрации продавца.",
+o_wa:"Заказать в WhatsApp",o_kp:"Оплатить через Kaspi",o_cp:"Скопировать текст",o_cpd:"Текст заказа скопирован.",
+o_cfg:"Номер WhatsApp и ссылка Kaspi ещё не подключены. Впишите их в раздел CONFIG в файле index.html.",o_nocfg:"Кнопка ещё не подключена: в CONFIG нужен номер или ссылка.",
+o_msg:"Здравствуйте! Заказ BioQoi: {q} кг, {r}. Ориентировочная стоимость с сайта: {a}–{b} ₸ (с доставкой).",
+bl_t:"Блог",bl_p:"Статьи на основе данных проекта.",bl_r:"Читать →",tg_l:"Консультант BioQoi в Telegram",
+blog:[["wool-fertilizer","Как овечья шерсть становится удобрением","Простыми словами о кератине, медленном азоте и формуле 9-0-2."],["organic-compare","Сравнение органических удобрений","Биогумус, вермикомпост, гранулы навоза и шерсть: состав и цена."],["burabay-trial","Опыт в Бурабае: результаты 2025 года","Что показал опыт с томатами и каковы его ограничения."]],
+crops:[["tomato","Томат"],["cucumber","Огурец"],["potato","Картофель"],["wheat","Пшеница"],["cabbage","Капуста",1],["leafy","Листовые овощи",1],["berries","Клубника"]],
+soils:[["black","Чернозём",150],["chestnut","Каштановая",200],["sandy","Песчаная",250,"s"],["clay","Тяжёлая глинистая",100,"c"]],
+months:["марте","апреле","мае","июне","июле","августе","сентябре"]},
+en:{n7:"Proof",n8:"Map",n9:"Planner",n10:"Order",n11:"Blog",
+pr_t:"Photos from the real trial",pr_p:"Two trays photographed at the same time in the IQanat High School greenhouse (Burabay). Photos are from the project presentation.",
+pr_c1:"Soil + organic fertilizer",pr_c2:"Soil + BioQoi wool pellets",pr_a1:"Tomato seedlings in a tray with organic fertilizer",pr_a2:"Tomato seedlings in a tray with wool pellets",pr_a3:"Pots with wool pellets",
+pr_s:"This is a single moment, not statistical proof. The measured results are in the Results section above.",
+pr_f:"73% of the 22 farmers interviewed in the project said they are ready to use wool fertilizer in the next two seasons.",
+pr_pot:"Start of the trial: pellets placed in pots (2025).",
+pr_rt:"Farmer reviews",pr_rp:"No published reviews yet. Reviews and before/after photos from the first users will appear here with their consent.",pr_rb:"Leave a review",
+mp_t:"Wool collection map",mp_p:"The project's \"Wool bank\" plan proposes a collection point for waste wool in every regional centre. The red dot is the trial site.",
+mp_l1:"Trial site (Burabay)",mp_l2:"Planned collection point (not open yet)",
+mp_s:"The points are not operating yet. The project proposes a bonus of 30–40 ₸ per kg of wool handed in. This is a proposal, not an approved price.",
+wf_t:"Want to hand in wool?",wf_r:"Region",wf_k:"Wool amount, kg",wf_b:"Send request",
+wfok:"Thank you! Request accepted in demo mode: {k} kg, {r}. It was not actually sent.",
+cb_t:"Farmer planner",cb_p:"Choose a crop, soil and area. The site makes a base calculation from the project rate, and the AI explains it and builds a plan. Plans are saved in this browser.",
+cb_c:"Crop",cb_s:"Soil",cb_a:"Area, ha",cb_m:"Sowing / planting month",cb_go:"Build AI plan",
+cb_n:"The rate rule stays within the project rate of 100–300 kg/ha. Check with an agronomist before deciding.",
+cb_rt:"Plan",cb_e:"Fill in the form and press \"Build AI plan\".",cb_sv:"Save plan",cb_st:"Saved plans",cb_none:"None yet.",cb_del:"Delete",
+cb_rate:"Rate",cb_need:"BioQoi needed",cb_costl:"Indicative cost",cb_when:"When to apply",cb_whenv:"In {m}, before sowing/planting, mixed into the soil ~10 cm deep",
+cb_wclay:"Heavy clay soil can waterlog, so a lower rate is used.",cb_wfast:"This crop needs fast nitrogen early: combine pellets with biohumus solution or ~10% blood meal.",
+cb_wsand:"On sandy soil the pellets' moisture retention may be useful.",cb_ai:"AI recommendation",cb_aioff:"AI unavailable, showing the base calculation only.",
+o_t:"Place an order",o_p:"Choose the amount and region. The site estimates product and delivery cost, and the order can be sent via WhatsApp or Kaspi.",
+o_pk:"Bag (suggested sizes)",o_q:"Amount, kg",o_l1:"Product (400–600 ₸/kg)",o_l2:"Delivery (sample tariff)",
+o_n:"Prices are indicative. The delivery tariff is a sample: three zones by distance from Akmola region, not a real carrier's price.",
+o_h:"Send the order",o_hp:"The WhatsApp button opens a chat with the order text ready. Kaspi payment works only after seller registration.",
+o_wa:"Order via WhatsApp",o_kp:"Pay with Kaspi",o_cp:"Copy text",o_cpd:"Order text copied.",
+o_cfg:"The WhatsApp number and Kaspi link are not set yet. Add them to the CONFIG section of index.html.",o_nocfg:"This button is not connected yet: CONFIG needs a number or link.",
+o_msg:"Hello! BioQoi order: {q} kg, {r}. Estimated cost from the website: {a}–{b} ₸ (incl. delivery).",
+bl_t:"Blog",bl_p:"Articles based on the project's data.",bl_r:"Read →",tg_l:"BioQoi advisor on Telegram",
+blog:[["wool-fertilizer","How sheep wool becomes fertilizer","Keratin, slow nitrogen and the 9-0-2 formula in plain words."],["organic-compare","Comparing organic fertilizers","Biohumus, vermicompost, manure pellets and wool: composition and price."],["burabay-trial","The Burabay trial: 2025 results","What the tomato trial showed and where its limits are."]],
+crops:[["tomato","Tomato"],["cucumber","Cucumber"],["potato","Potato"],["wheat","Wheat"],["cabbage","Cabbage",1],["leafy","Leafy greens",1],["berries","Strawberry"]],
+soils:[["black","Chernozem",150],["chestnut","Chestnut soil",200],["sandy","Sandy",250,"s"],["clay","Heavy clay",100,"c"]],
+months:["March","April","May","June","July","August","September"],
+kick:"A Kazakh project tested in Burabay",mn1:"days of nitrogen release",mn2:"water efficiency",g1:"yield equal to commercial fertilizer",g2:"water-use efficiency",g3:"nitrogen leaching (vs coated urea)",g4:"more soil moisture in dry spells",on:"powered by AI",ph:"Send a plant photo",phq:"What is wrong with this plant? Can BioQoi help?",n1:"Product",n2:"How it's made",n3:"Results",n4:"AI advisor",n5:"FAQ",n6:"Contact",
+h1:"From sheep wool to fertile soil",hl:"BioQoi is organic fertilizer pellets made from sheep wool that usually gets thrown away. They release nitrogen slowly, hold moisture and cut waste.",
+c1:"Send a request",c2:"Ask the AI advisor",alt:"Steppe, sheep and wool pellets in the soil",
+pt:"The problem: wool is rotting in the steppe",pp:"Most shorn wool finds no buyer. Farmers bury, burn or dump it. Rotting wool releases methane, and the farmer earns nothing from it.",
+kt:"thousand t",s1:"of sheep wool produced in Kazakhstan each year",s2:"is left unprocessed",s3:"how much stronger methane warms than CO₂ over 100 years",
+ps:"Sources: project materials, Ministry of Agriculture of Kazakhstan (2023), IPCC AR5 (2014).",
+prt:"Product",prp:"Washed, dried and pressed sheep wool: odourless pellets that are easy to transport. The keratin protein breaks down gradually in soil and feeds nitrogen all season.",
+b1t:"Slow nitrogen",b1:"In the project trial ~52% of the nitrogen was released in 90 days. Less leaching.",b2t:"Holds moisture",b2:"Over a 21-day dry spell the soil kept 28–35% more moisture.",b3t:"Local raw material",b3:"Waste wool from Kazakh farms. No imports needed.",b4t:"Clean and odourless",b4:"No E. coli or Salmonella were found in samples.",
+lt:"Product label",d1:"Raw material",d1v:"Washed sheep wool",d2:"Form",d2v:"Pellets, ∅ 8–10 mm",d3:"Moisture",d3v:"< 8%",d4:"Rate",d4v:"100–300 kg/ha",d5:"Price",d5v:"(indicative)",
+ln:"N-P-K = 9-0-2 (no phosphorus, a little potassium). Earlier materials wrongly said 9-2-0. Project materials say the pellets absorb up to 20 times their weight in water. That is a producer claim we have not yet confirmed with our own measurement.",
+mt:"How it's made",mp:"The production process described in the project (not an industry standard):",
+m1:"Collection and sorting",m1d:"Waste wool from farms, visual grading",m2:"Washing",m2d:"0.5% soda solution, 60 °C, 40 minutes",m3:"Drying",m3d:"80 °C, moisture below 8%",m4:"Grinding",m4d:"Through a 6 mm sieve",m5:"Pelletizing and packing",m5d:"Pressing at 120 °C, ∅ 8–10 mm",m6:"Next stage: biochar + zeolite",m6d:"Blend in development, composition not yet measured",
+rt:"Results of the Burabay trial",rp:"A 2025 school study with tomatoes in the greenhouse and field of IQanat High School (Burabay). Results are preliminary, from one season.",
+rn:"Important: the wool pellets gave the same yield as a commercial fertilizer (the difference is not statistically significant). The yield gain is only versus the unfertilized control.",
+ct:"Comparison with market alternatives",c_0:"Product",c_1:"N-P-K",c_2:"Price, ₸/kg",c_3:"Feature",cs:"Prices are approximate values from the project materials.",
+at:"BioQoi AI advisor",ap:"Ask about the fertilizer, rates or the project. The advisor relies only on the project's verified data.",aq:"Type your question…",as:"Ask",
+an:"Answers are written by artificial intelligence. Consult a specialist before agronomic decisions.",
+kt2:"Rate calculator",kp:"Rate recommended in the project: 100–300 kg/ha (10–30 g per m²).",ka:"Area",ha:"ha",kr:"Rate",r1:"Low · 100",r2:"Medium · 200",r3:"High · 300",
+kn:"Cost uses the indicative price (400–600 ₸/kg). Nitrogen = 9% of pellet weight.",
+ft:"Frequently asked questions",
+ot:"Send a request",op:"Tell us the amount and region, and the project team will contact you.",od:"This is a demo form: data is not sent or stored anywhere.",
+f1:"Name *",f2:"Phone *",f3:"Region",f4:"Amount, kg",f5:"Message",f6:"Send",
+req:"Required field",okm:"Thank you, {n}! Request accepted in demo mode. It was not actually sent: no email or server is connected to the site yet.",
+ft1:"BioQoi is a project making organic fertilizer from sheep wool. Kazakhstan, 2025–2026.",ft2:"The site was built with AI for the course \"Fundamentals of Artificial Intelligence\".",
+kgu:"kg",cost:"Cost: {a}–{b} ₸",nk:"Pure nitrogen: {n} kg",
+bars:[["Yield, kg/m² (greenhouse)","BioQoi 10%: 6.71","Commercial fertilizer: 6.73",6.71,6.73,8],["Water efficiency, kg yield/m³ water","BioQoi: 6.4","Control: 5.1",6.4,5.1,8],["Nitrogen leaching, kg/ha (lower is better)","BioQoi: 7","Coated urea: 22",7,22,25],["Field yield, rainless period","BioQoi: +22%","Unfertilized: 100%",122,100,130]],
+cmp:[["BioQoi","9-0-2","400–600","Local, slow nitrogen, holds moisture",1],["Biohumus (worm compost)","2-1-1","~120","Cheap"],["Vermicompost solution","3-3-1","~150","Liquid"],["Manure pellets (EU)","4-3-3","~1 300","Imported, EU Bio"]],
+chips:["How much for tomatoes?","What does N-P-K 9-0-2 mean?","Does it smell?","Which soils is it bad for?"],
+faq:[["What is BioQoi?","Organic fertilizer pellets pressed from washed sheep wool. They release nitrogen slowly and help soil hold moisture."],["What is in it?","The tested product is washed wool only (keratin protein). N-P-K = 9-0-2. A version with biochar and zeolite is the project's next stage; its composition has not been measured yet."],["How do I use it?","Project rate: 100–300 kg/ha or 10–30 g per m², mixed into soil about 10 cm deep. For early growth it can be combined with fast-acting organic matter such as biohumus."],["Does it smell?","Properly washed and dried pellets have no smell. The farmer test in the project confirmed this."],["What are the limitations?","Heavy clay soils can waterlog. Results are from one season and long-term effects are still being studied. Washing is important so raw wool carries no veterinary drug residues."],["Is it certified?","No. There is no national standard for wool pellets yet. The data on this site are the project's research results, not a guarantee."],["How can I learn more?","Send a request with the form below or ask the AI advisor."]]}};
+for(const l of ["kz","ru","en"])Object.assign(T[l],ADD[l]);
+const REG=[["Ақмола","Акмолинская","Akmola",1,53.28,69.39],["Астана","Астана","Astana",1,51.17,71.45],["Солтүстік Қазақстан","Северо-Казахстанская","North Kazakhstan",1,54.87,69.14],["Қарағанды","Карагандинская","Karaganda",1,49.80,73.10],["Қостанай","Костанайская","Kostanay",1,53.21,63.63],["Павлодар","Павлодарская","Pavlodar",1,52.29,76.97],["Ұлытау","Улытауская","Ulytau",2,47.80,67.71],["Абай","Абайская","Abai",2,50.41,80.25],["Шығыс Қазақстан","Восточно-Казахстанская","East Kazakhstan",2,49.95,82.61],["Ақтөбе","Актюбинская","Aktobe",2,50.28,57.17],["Батыс Қазақстан","Западно-Казахстанская","West Kazakhstan",3,51.23,51.37],["Атырау","Атырауская","Atyrau",3,47.10,51.92],["Маңғыстау","Мангистауская","Mangystau",3,43.65,51.17],["Қызылорда","Кызылординская","Kyzylorda",3,44.85,65.51],["Түркістан","Туркестанская","Turkistan",3,43.30,68.25],["Шымкент","Шымкент","Shymkent",3,42.32,69.59],["Жамбыл","Жамбылская","Zhambyl",3,42.90,71.37],["Алматы облысы","Алматинская","Almaty region",3,43.87,77.07],["Алматы","Алматы","Almaty",3,43.24,76.89],["Жетісу","Жетысуская","Zhetysu",3,45.02,78.37]];
+
+let L="kz";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const fmt=n=>Math.round(n).toLocaleString("ru-RU").replace(/,/g," ");
+function render(){
+const t=T[L];document.documentElement.lang={kz:"kk",ru:"ru",en:"en"}[L];
+document.querySelectorAll("[data-k]").forEach(e=>{const v=t[e.dataset.k];if(v!==undefined)e.textContent=v});
+document.querySelectorAll("[data-kp]").forEach(e=>e.placeholder=t[e.dataset.kp]);
+document.querySelectorAll("[data-ka]").forEach(e=>e.setAttribute("aria-label",t[e.dataset.ka]));
+for(const x of["kz","ru","en"])$("#l"+x).setAttribute("aria-pressed",L===x);
+$("#bars").innerHTML=t.bars.map(b=>`<div><h3>${esc(b[0])}</h3><div class="bar"><div class="row"><span>${esc(b[1])}</span></div><div class="t"><i style="width:${b[3]/b[5]*100}%"></i></div></div><div class="bar"><div class="row"><span>${esc(b[2])}</span></div><div class="t"><i class="o" style="width:${b[4]/b[5]*100}%"></i></div></div></div>`).join("");
+$("#cmp").innerHTML=t.cmp.map(r=>`<tr${r[4]?' class="me"':''}><td>${esc(r[0])}</td><td class="n">${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");
+$("#faql").innerHTML=t.faq.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("");
+$("#chips").innerHTML=t.chips.map(c=>`<button type="button">${esc(c)}</button>`).join("");
+calc();renderExtra();
+}
+function setL(l){L=l;try{localStorage.setItem("bq-lang",l)}catch(e){}render()}
+$("#lkz").onclick=()=>setL("kz");$("#lru").onclick=()=>setL("ru");$("#len").onclick=()=>setL("en");
+let rate=200;
+function calc(){const t=T[L];const a=parseFloat($("#area").value)||0;const ha=$("#unit").value==="ha"?a:a/10000;const kg=ha*rate;
+$("#kg").textContent=(kg<10?kg.toLocaleString("ru-RU",{maximumFractionDigits:1}):fmt(kg))+" "+t.kgu;
+$("#cost").textContent=t.cost.replace("{a}",fmt(kg*400)).replace("{b}",fmt(kg*600));
+$("#nkg").textContent=t.nk.replace("{n}",(kg*0.09).toLocaleString("ru-RU",{maximumFractionDigits:1}))}
+$("#area").oninput=calc;$("#unit").onchange=calc;
+$("#rate").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rate=+b.dataset.r;$("#rate").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));calc()});
+// AI advisor: Claude when opened on claude.ai, otherwise the site's own /api/advisor (Gemini on Netlify)
+const chat=$("#chat");let hist=[];let busy=false;let claudeSample=null,apiMode=false,canImg=false,imgBlob=null;
+const LN={kz:"Kazakh (Cyrillic)",ru:"Russian",en:"English"};
+function bubble(cls,txt){const d=document.createElement("div");d.className="msg "+cls;d.textContent=txt;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+const greet={kz:"Сәлем! Мен BioQoi кеңесшісімін. Тыңайтқыш, мөлшер немесе жоба туралы сұраңыз.",ru:"Здравствуйте! Я консультант BioQoi. Спросите об удобрении, дозировке или проекте.",en:"Hello! I'm the BioQoi advisor. Ask about the fertilizer, rates or the project."};
+const off={kz:"ИИ-кеңесші қазір қолжетімсіз. Жауаптарды «Жиі қойылатын сұрақтар» бөлімінен қараңыз.",ru:"ИИ-консультант сейчас недоступен. Ответы смотрите в разделе «Частые вопросы».",en:"The AI advisor is unavailable right now. See the FAQ section for answers."};
+const busyMsg={kz:"Сұрау тым көп. Біраздан соң қайталаңыз.",ru:"Слишком много запросов. Повторите чуть позже.",en:"Too many requests. Please try again shortly."};
+const noImg={kz:"Фото талдау қазір қолжетімсіз.",ru:"Анализ фото сейчас недоступен.",en:"Photo analysis is unavailable right now."};
+const aiReady=()=>!!(claudeSample||apiMode);
+const b64=blob=>new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
+function sysPrompt(mode){return`You are the BioQoi website advisor. Answer in ${LN[L]}, no markdown. ${mode==="plan"?"Give a short numbered plan, at most 6 lines.":"Answer in 2-5 short plain sentences."} Use ONLY the facts below. If the visitor sends a plant or soil photo, describe briefly what you see, say it is only a visual guess, and say whether slow-release nitrogen and moisture retention from BioQoi could plausibly help. If the answer is not in the facts, say the project has no data on it and suggest the inquiry form. Never promise guaranteed results, never invent contacts, certificates or prices. Present trial results as preliminary.\n\n${FACTS}`}
+// opts: {history:[{role,content}], prompt, image, mode, onText}
+async function callAI(o){const history=o.history||[{role:"user",content:o.prompt}];
+if(claudeSample){let h=history.slice(-8);while(h.length&&h[0].role!=="user")h=h.slice(1);
+const msgs=h.map((m,i)=>i===0?{role:"user",content:sysPrompt(o.mode)+"\n\nVisitor: "+m.content}:m);
+const opt={cache:false,modelTier:o.image?"default":"quick",onText:({text})=>o.onText&&o.onText(text)};if(o.image)opt.images=[o.image];
+const r=await claudeSample(msgs,opt);return r.text}
+if(apiMode){const body={messages:history.slice(-8),lang:L,mode:o.mode||"chat"};if(o.image)body.image={mimeType:"image/jpeg",data:await b64(o.image)};
+const r=await fetch("/api/advisor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+if(r.status===429)throw{code:"rate_limited"};if(!r.ok||!j.text)throw{code:"error",message:j.error};return j.text}
+throw{code:"not_granted"}}
+async function ask(q){q=q.trim();if(!q&&imgBlob)q=T[L].phq;if(!q||busy)return;
+if(!aiReady()){bubble("a",off[L]);return}
+busy=true;$("#send").disabled=true;const ub=bubble("u",q);const sentImg=imgBlob;if(sentImg){const im=document.createElement("img");im.src=URL.createObjectURL(sentImg);im.alt="";ub.prepend(im);clearImg()}
+const a=bubble("a","");a.innerHTML='<span class="dot"><i></i><i></i><i></i></span>';
+hist.push({role:"user",content:q});
+try{const txt=await callAI({history:hist,image:sentImg,onText:x=>{a.textContent=x;chat.scrollTop=chat.scrollHeight}});a.textContent=txt;hist.push({role:"assistant",content:txt})}
+catch(e){hist.pop();a.textContent=e&&e.code==="rate_limited"?busyMsg[L]:off[L];if(e&&e.code==="not_granted")claudeSample=null}
+busy=false;$("#send").disabled=false}
+$("#askf").addEventListener("submit",e=>{e.preventDefault();const q=$("#q").value;$("#q").value="";ask(q)});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)ask(b.textContent)});
+function clearImg(){imgBlob=null;$("#img").value="";$("#thumb").hidden=true;$("#clr").hidden=true}
+$("#clr").onclick=clearImg;
+$("#img").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+if(!aiReady()||!canImg){bubble("a",noImg[L]);clearImg();return}
+try{const bmp=await createImageBitmap(f);const k=Math.min(1,1024/Math.max(bmp.width,bmp.height));const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+imgBlob=await new Promise(res=>c.toBlob(res,"image/jpeg",.85));$("#thumb").src=URL.createObjectURL(imgBlob);$("#thumb").hidden=false;$("#clr").hidden=false}catch(err){clearImg()}});
+if(window.claude&&window.claude.use){window.claude.use("sample").then(async s=>{claudeSample=s;if(s){try{canImg=!!(await s.limits()).images}catch(e){}}}).catch(()=>{})}
+else if(location.protocol.startsWith("http")){apiMode=true;canImg=true}
+bubble("a",greet[L]);
+
+// ===== extra features =====
+const LI={kz:0,ru:1,en:2};
+const regName=r=>r[LI[L]];
+const ZONE={1:[25,1500],2:[40,2500],3:[60,3500]}; // sample tariffs: ₸ per kg, minimum ₸
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function fillSel(sel,items,keep){const el=$(sel);const v=el.value;el.innerHTML=items.map(([val,txt])=>`<option value="${esc(val)}">${esc(txt)}</option>`).join("");if(keep&&v&&[...el.options].some(o=>o.value===v))el.value=v}
+function renderExtra(){const t=T[L];
+const regs=REG.map((r,i)=>[String(i),regName(r)]);
+fillSel("#oreg",regs,1);fillSel("#wreg",regs,1);
+fillSel("#ccrop",t.crops.map(c=>[c[0],c[1]]),1);fillSel("#csoil",t.soils.map(s=>[s[0],s[1]]),1);fillSel("#cmon",t.months.map((m,i)=>[String(i),m]),1);
+if(!$("#cmon").dataset.init){$("#cmon").value="2";$("#cmon").dataset.init=1}
+$("#bloglist").innerHTML=t.blog.map(b=>`<a class="card post" href="blog/${esc(b[0])}.html#${L}"><h3>${esc(b[1])}</h3><p>${esc(b[2])}</p><span class="more">${esc(t.bl_r)}</span></a>`).join("");
+if(CONFIG.telegram){const a=$("#tglink");a.href="https://t.me/"+encodeURIComponent(CONFIG.telegram);a.hidden=false}
+$("#mlist").innerHTML=`<li><i style="background:#d9472b"></i><b>Бурабай</b> <span>${esc(t.mp_l1)}</span></li>`+REG.map(r=>`<li><i style="background:#1f4d36"></i><b>${esc(regName(r))}</b> <span>${esc(t.mp_l2)}</span></li>`).join("");
+order();renderPlans();if(mapObj)drawMarkers()}
+// order
+let oq=25;
+function orderData(){const q=Math.max(0,parseFloat($("#oqty").value)||0);const r=REG[+$("#oreg").value||0];const [rate,min]=ZONE[r[3]];const del=q?Math.max(min,q*rate):0;return{q,r,del,a:q*400+del,b:q*600+del}}
+function order(){const t=T[L];const d=orderData();
+$("#otot").textContent=`${fmt(d.a)}–${fmt(d.b)} ₸`;$("#o1").textContent=`${fmt(d.q*400)}–${fmt(d.q*600)} ₸`;$("#o2").textContent=`${fmt(d.del)} ₸`;
+const msg=t.o_msg.replace("{q}",fmt(d.q)).replace("{r}",regName(d.r)).replace("{a}",fmt(d.a)).replace("{b}",fmt(d.b));
+const wa=$("#owa"),kp=$("#okp");
+if(CONFIG.whatsapp){wa.href="https://wa.me/"+CONFIG.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(msg);wa.target="_blank";wa.rel="noopener";wa.removeAttribute("aria-disabled")}else{wa.href="#order";wa.setAttribute("aria-disabled","true")}
+if(CONFIG.kaspi&&/^https:\/\//.test(CONFIG.kaspi)){kp.href=CONFIG.kaspi;kp.target="_blank";kp.rel="noopener";kp.removeAttribute("aria-disabled")}else{kp.href="#order";kp.setAttribute("aria-disabled","true")}
+$("#ocp").dataset.msg=msg;$("[data-k=o_cfg]").hidden=!!(CONFIG.whatsapp&&CONFIG.kaspi)}
+$("#packs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("#oqty").value=b.dataset.q;$("#packs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));order()});
+$("#oqty").oninput=()=>{$("#packs").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.q===$("#oqty").value));order()};
+$("#oreg").onchange=order;
+for(const id of["#owa","#okp"])$(id).addEventListener("click",e=>{if($(id).getAttribute("aria-disabled")==="true"){e.preventDefault();const s=$("#ost");s.textContent=T[L].o_nocfg;s.hidden=false}});
+$("#ocp").onclick=async()=>{const s=$("#ost");try{await navigator.clipboard.writeText($("#ocp").dataset.msg);s.textContent=T[L].o_cpd}catch(e){s.textContent=$("#ocp").dataset.msg}s.hidden=false};
+// wool form
+$("#wf").addEventListener("submit",e=>{e.preventDefault();const t=T[L];const k=$("#wkg").value.trim(),p=$("#wph").value.trim();
+if(!k||!p){$("#wer").textContent=t.req;(k?$("#wph"):$("#wkg")).focus();return}$("#wer").textContent="";
+const r=regName(REG[+$("#wreg").value||0]);const o=$("#wok");o.textContent=t.wfok.replace("{k}",k).replace("{r}",r);o.hidden=false;e.target.reset()});
+// map
+let mapObj=null,layer=null;
+function drawMarkers(){if(!mapObj)return;layer.clearLayers();const t=T[L];
+L_.circleMarker([53.08,70.31],{radius:10,color:"#fff",weight:2,fillColor:"#d9472b",fillOpacity:1}).bindPopup("Бурабай – "+esc(t.mp_l1)).addTo(layer);
+REG.forEach(r=>L_.circleMarker([r[4],r[5]],{radius:7,color:"#fff",weight:2,fillColor:"#1f4d36",fillOpacity:.9}).bindPopup(`<b>${esc(regName(r))}</b><br>${esc(t.mp_l2)}`).addTo(layer))}
+let L_=null;
+function initMap(){if(mapObj||!window.L)return;L_=window.L;mapObj=L_.map("lmap",{scrollWheelZoom:false}).setView([48.2,67.5],4);
+L_.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:10,attribution:"© OpenStreetMap"}).addTo(mapObj);layer=L_.layerGroup().addTo(mapObj);drawMarkers()}
+const ls=document.createElement("script");ls.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";ls.onload=initMap;ls.onerror=()=>{$("#lmap").hidden=true};document.body.appendChild(ls);
+// planner
+let lastPlan=null;
+function basePlan(){const t=T[L];const crop=t.crops.find(c=>c[0]===$("#ccrop").value)||t.crops[0];const soil=t.soils.find(s=>s[0]===$("#csoil").value)||t.soils[0];
+const ha=Math.max(0,parseFloat($("#carea").value)||0);const rate=soil[2];const kg=ha*rate;const m=t.months[+$("#cmon").value||0];
+const notes=[];if(soil[3]==="c")notes.push(t.cb_wclay);if(soil[3]==="s")notes.push(t.cb_wsand);if(crop[2])notes.push(t.cb_wfast);
+return{crop:crop[1],cropId:crop[0],soil:soil[1],ha,rate,kg,m,notes,lang:L}}
+function planHTML(p){const t=T[L];return`<dl class="olines"><dt>${esc(t.cb_rate)}</dt><dd>${p.rate} kg/ha</dd><dt>${esc(t.cb_need)}</dt><dd>${fmt(p.kg)} ${esc(t.kgu)}</dd><dt>${esc(t.cb_costl)}</dt><dd>${fmt(p.kg*400)}–${fmt(p.kg*600)} ₸</dd><dt>${esc(t.cb_when)}</dt><dd>${esc(t.cb_whenv.replace("{m}",p.m))}</dd></dl>`+p.notes.map(n=>`<p class="note">${esc(n)}</p>`).join("")}
+$("#cf").addEventListener("submit",async e=>{e.preventDefault();const t=T[L];const p=basePlan();lastPlan=p;
+$("#cbase").innerHTML=`<p><b>${esc(p.crop)} · ${esc(p.soil)} · ${p.ha} ha</b></p>`+planHTML(p);
+const ai=$("#cai");ai.hidden=false;ai.innerHTML=`<b>${esc(t.cb_ai)}</b><div class="dot"><i></i><i></i><i></i></div>`;$("#csave").hidden=false;
+const q=`Make a short practical BioQoi application plan for: crop ${p.crop}, soil ${p.soil}, area ${p.ha} ha, sowing/planting month ${p.m}. Base calculation already shown to the farmer: rate ${p.rate} kg/ha, total ${Math.round(p.kg)} kg. ${p.notes.join(" ")} Give at most 6 numbered steps (preparation, application, watering, combining with fast nitrogen if needed, what to observe). Use only the project facts, say clearly what is not known.`;
+let txt="";try{txt=await callAI({prompt:q,mode:"plan",onText:x=>{ai.innerHTML="";const b=document.createElement("b");b.textContent=t.cb_ai;const d=document.createElement("div");d.textContent=x;ai.append(b,d)}})}catch(err){txt=""}
+ai.innerHTML="";const b=document.createElement("b");b.textContent=t.cb_ai;const d=document.createElement("div");d.textContent=txt||t.cb_aioff;ai.append(b,d);p.ai=txt});
+$("#csave").onclick=()=>{if(!lastPlan)return;const list=store.get("bq-plans",[]);list.unshift({...lastPlan,at:new Date().toLocaleDateString("ru-RU")});store.set("bq-plans",list.slice(0,20));renderPlans()};
+function renderPlans(){const t=T[L];const list=store.get("bq-plans",[]);const ul=$("#clist");
+if(!list.length){ul.innerHTML=`<li class="emp">${esc(t.cb_none)}</li>`;return}
+ul.innerHTML=list.map((p,i)=>`<li><details><summary>${esc(p.at)} · ${esc(p.crop)} · ${esc(p.soil)} · ${esc(String(p.ha))} ha · ${fmt(p.kg)} kg</summary>${planHTML({...p,notes:p.notes||[]})}${p.ai?`<p class="aitxt">${esc(p.ai)}</p>`:""}<button type="button" class="s sm" data-del="${i}">${esc(t.cb_del)}</button></details></li>`).join("")}
+$("#clist").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;const list=store.get("bq-plans",[]);list.splice(+b.dataset.del,1);store.set("bq-plans",list);renderPlans()});
+
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("on");io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll(".band:not(.heroband) .in>*").forEach(el=>{el.classList.add("rv");io.observe(el)});
+// form
+$("#of").addEventListener("submit",e=>{e.preventDefault();const t=T[L];let ok=true;
+for(const id of["fn","fp"]){const v=$("#"+id).value.trim();$("#e_"+id).textContent=v?"":t.req;if(!v){ok=false}}
+if(!ok){($("#fn").value.trim()?$("#fp"):$("#fn")).focus();return}
+const o=$("#ok");o.textContent=t.okm.replace("{n}",$("#fn").value.trim());o.hidden=false;e.target.reset()});
+try{const s=localStorage.getItem("bq-lang");if(s==="ru"||s==="kz"||s==="en")L=s}catch(e){}
+render();chat.firstChild.textContent=greet[L];
+}
+</script>
+</body>
+</html>
