@@ -193,7 +193,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="kicker"><i></i><span data-k="kick"></span></div>
 <h1 data-k="h1"></h1>
 <p class="lead" data-k="hl"></p>
-<div class="ctas"><a class="btn p" href="#order" data-k="n10"></a><a class="btn s" href="#ai" data-k="c2"></a></div>
+<div class="ctas"><a class="btn p" href="#order" data-k="n10"></a><a class="btn s" href="#ai" data-k="c2"></a><a class="btn s tgbtn" href="https://t.me/" hidden data-k="tg_b" target="_blank" rel="noopener"></a></div>
 <div class="mini"><div><b>9-0-2</b><span>N-P-K</span></div><div><b>90</b><span data-k="mn1"></span></div><div><b>+25%</b><span data-k="mn2"></span></div></div>
 </div>
 <div class="fig" role="img" data-ka="alt">
@@ -394,7 +394,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="tool">
 <h3 data-k="o_h"></h3>
 <p data-k="o_hp"></p>
-<div class="obtn"><a class="btn p" id="owa" href="#order" data-k="o_wa"></a><a class="btn s" id="okp" href="#order" data-k="o_kp"></a><button type="button" class="s" id="ocp" data-k="o_cp"></button></div>
+<div class="obtn"><a class="btn p" id="owa" href="#order" data-k="o_wa"></a><a class="btn s" id="okp" href="#order" data-k="o_kp"></a><button type="button" class="s" id="ocp" data-k="o_cp"></button><a class="btn s tgbtn" href="https://t.me/" hidden data-k="tg_b" target="_blank" rel="noopener"></a></div>
 <div class="ok" id="ost" hidden role="status"></div>
 <div class="note" data-k="o_cfg"></div>
 </div>
@@ -438,7 +438,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 // whatsapp: number in international format, digits only, e.g. "77001234567"
 // kaspi: your Kaspi payment link (https://...), from Kaspi Pay / Kaspi QR after seller registration
 // telegram: your bot username without @, e.g. "bioqoi_bot"
-const CONFIG={whatsapp:"",kaspi:"",telegram:""};
+const CONFIG={whatsapp:"",kaspi:"",telegram:"Bio_Qoi_bot"};
 const T={
 kz:{kick:"Бурабайда сыналған қазақстандық жоба",mn1:"күн бойы азот береді",mn2:"су тиімділігі",g1:"өнім коммерциялық тыңайтқышпен тең",g2:"су пайдалану тиімділігі",g3:"азот шайылуы (қапталған карбамидке қарағанда)",g4:"құрғақ кезеңде артық ылғал",on:"ИИ негізінде",ph:"Өсімдік фотосын жіберу",phq:"Осы өсімдікке не болған? BioQoi көмектесе ме?",n1:"Өнім",n2:"Қалай жасалады",n3:"Нәтижелер",n4:"ИИ-кеңесші",n5:"Сұрақтар",n6:"Байланыс",
 h1:"Қой жүнінен – құнарлы топыраққа",hl:"BioQoi – далаға тасталатын қой жүнінен жасалған органикалық тыңайтқыш түйіршіктері. Азотты баяу береді, ылғалды ұстайды, қалдықты азайтады.",
@@ -536,7 +536,7 @@ o_h:"Тапсырысты жіберу",o_hp:"WhatsApp батырмасы тап
 o_wa:"WhatsApp арқылы тапсыру",o_kp:"Kaspi арқылы төлеу",o_cp:"Мәтінді көшіру",o_cpd:"Тапсырыс мәтіні көшірілді.",
 o_cfg:"WhatsApp нөмірі мен Kaspi сілтемесі әлі қосылмаған. Оларды index.html файлындағы CONFIG бөліміне жазыңыз.",o_nocfg:"Бұл батырма әлі қосылмаған: CONFIG ішіне нөмір немесе сілтеме қажет.",
 o_msg:"Сәлеметсіз бе! BioQoi тапсырысы: {q} кг, {r}. Сайттағы болжамды құны: {a}–{b} ₸ (жеткізу қоса).",
-bl_t:"Блог",bl_p:"Жоба деректеріне негізделген мақалалар.",bl_r:"Оқу →",tg_l:"Telegram-дағы BioQoi кеңесшісі",
+bl_t:"Блог",bl_p:"Жоба деректеріне негізделген мақалалар.",bl_r:"Оқу →",tg_l:"Telegram-дағы BioQoi кеңесшісі",tg_b:"Telegram ботқа өту",
 blog:[["wool-fertilizer","Қой жүні қалай тыңайтқышқа айналады","Кератин, баяу азот және 9-0-2 формуласы туралы қарапайым тілмен."],["organic-compare","Органикалық тыңайтқыштарды салыстыру","Биогумус, вермикомпост, көң түйіршігі және жүн: құрамы мен бағасы."],["burabay-trial","Бурабай тәжірибесі: 2025 жылғы нәтижелер","Қызанақпен жүргізілген тәжірибе не көрсетті және оның шектеулері."]],
 crops:[["tomato","Қызанақ"],["cucumber","Қияр"],["potato","Картоп"],["wheat","Бидай"],["cabbage","Қырыққабат",1],["leafy","Жапырақты көкөніс",1],["berries","Құлпынай"]],
 soils:[["black","Қара топырақ",150],["chestnut","Каштан топырақ",200],["sandy","Құмды",250,"s"],["clay","Ауыр сазды",100,"c"]],
@@ -567,7 +567,7 @@ o_h:"Отправить заказ",o_hp:"Кнопка WhatsApp откроет �
 o_wa:"Заказать в WhatsApp",o_kp:"Оплатить через Kaspi",o_cp:"Скопировать текст",o_cpd:"Текст заказа скопирован.",
 o_cfg:"Номер WhatsApp и ссылка Kaspi ещё не подключены. Впишите их в раздел CONFIG в файле index.html.",o_nocfg:"Кнопка ещё не подключена: в CONFIG нужен номер или ссылка.",
 o_msg:"Здравствуйте! Заказ BioQoi: {q} кг, {r}. Ориентировочная стоимость с сайта: {a}–{b} ₸ (с доставкой).",
-bl_t:"Блог",bl_p:"Статьи на основе данных проекта.",bl_r:"Читать →",tg_l:"Консультант BioQoi в Telegram",
+bl_t:"Блог",bl_p:"Статьи на основе данных проекта.",bl_r:"Читать →",tg_l:"Консультант BioQoi в Telegram",tg_b:"Перейти в Telegram-бот",
 blog:[["wool-fertilizer","Как овечья шерсть становится удобрением","Простыми словами о кератине, медленном азоте и формуле 9-0-2."],["organic-compare","Сравнение органических удобрений","Биогумус, вермикомпост, гранулы навоза и шерсть: состав и цена."],["burabay-trial","Опыт в Бурабае: результаты 2025 года","Что показал опыт с томатами и каковы его ограничения."]],
 crops:[["tomato","Томат"],["cucumber","Огурец"],["potato","Картофель"],["wheat","Пшеница"],["cabbage","Капуста",1],["leafy","Листовые овощи",1],["berries","Клубника"]],
 soils:[["black","Чернозём",150],["chestnut","Каштановая",200],["sandy","Песчаная",250,"s"],["clay","Тяжёлая глинистая",100,"c"]],
@@ -598,7 +598,7 @@ o_h:"Send the order",o_hp:"The WhatsApp button opens a chat with the order text 
 o_wa:"Order via WhatsApp",o_kp:"Pay with Kaspi",o_cp:"Copy text",o_cpd:"Order text copied.",
 o_cfg:"The WhatsApp number and Kaspi link are not set yet. Add them to the CONFIG section of index.html.",o_nocfg:"This button is not connected yet: CONFIG needs a number or link.",
 o_msg:"Hello! BioQoi order: {q} kg, {r}. Estimated cost from the website: {a}–{b} ₸ (incl. delivery).",
-bl_t:"Blog",bl_p:"Articles based on the project's data.",bl_r:"Read →",tg_l:"BioQoi advisor on Telegram",
+bl_t:"Blog",bl_p:"Articles based on the project's data.",bl_r:"Read →",tg_l:"BioQoi advisor on Telegram",tg_b:"Open the Telegram bot",
 blog:[["wool-fertilizer","How sheep wool becomes fertilizer","Keratin, slow nitrogen and the 9-0-2 formula in plain words."],["organic-compare","Comparing organic fertilizers","Biohumus, vermicompost, manure pellets and wool: composition and price."],["burabay-trial","The Burabay trial: 2025 results","What the tomato trial showed and where its limits are."]],
 crops:[["tomato","Tomato"],["cucumber","Cucumber"],["potato","Potato"],["wheat","Wheat"],["cabbage","Cabbage",1],["leafy","Leafy greens",1],["berries","Strawberry"]],
 soils:[["black","Chernozem",150],["chestnut","Chestnut soil",200],["sandy","Sandy",250,"s"],["clay","Heavy clay",100,"c"]],
@@ -713,7 +713,7 @@ fillSel("#oreg",regs,1);fillSel("#wreg",regs,1);
 fillSel("#ccrop",t.crops.map(c=>[c[0],c[1]]),1);fillSel("#csoil",t.soils.map(s=>[s[0],s[1]]),1);fillSel("#cmon",t.months.map((m,i)=>[String(i),m]),1);
 if(!$("#cmon").dataset.init){$("#cmon").value="2";$("#cmon").dataset.init=1}
 $("#bloglist").innerHTML=t.blog.map(b=>`<a class="card post" href="blog/${esc(b[0])}.html#${L}"><h3>${esc(b[1])}</h3><p>${esc(b[2])}</p><span class="more">${esc(t.bl_r)}</span></a>`).join("");
-if(CONFIG.telegram){const a=$("#tglink");a.href="https://t.me/"+encodeURIComponent(CONFIG.telegram);a.hidden=false}
+if(CONFIG.telegram){const u="https://t.me/"+encodeURIComponent(CONFIG.telegram);const a=$("#tglink");a.href=u;a.hidden=false;document.querySelectorAll(".tgbtn").forEach(b=>{b.href=u;b.hidden=false})}
 $("#mlist").innerHTML=`<li><i style="background:#d9472b"></i><b>Бурабай</b> <span>${esc(t.mp_l1)}</span></li>`+REG.map(r=>`<li><i style="background:#1f4d36"></i><b>${esc(regName(r))}</b> <span>${esc(t.mp_l2)}</span></li>`).join("");
 order();renderPlans();if(mapObj)drawMarkers()}
 // order
