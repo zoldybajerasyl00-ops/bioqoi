@@ -46,3 +46,24 @@ export async function askGemini({ messages, lang = "kz", image, mode = "chat" })
   if (!r.ok) throw Object.assign(new Error(j?.error?.message || `Gemini error ${r.status}`), { status: r.status === 429 ? 429 : 502 });
   return (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
 }
+
+// Speech to text for Telegram voice messages (OGG/Opus). Returns the plain transcript.
+export async function transcribeAudio({ data, mimeType = "audio/ogg" }) {
+  const KEY = Netlify.env.get("GEMINI_API_KEY");
+  const MODEL = Netlify.env.get("GEMINI_MODEL") || "gemini-4-argon";
+  if (!KEY) throw Object.assign(new Error("GEMINI_API_KEY is not set"), { status: 500 });
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    method: "POST",
+    headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [
+        { text: "Transcribe this voice message word for word in the language it is spoken (Kazakh, Russian or English). Write numbers as digits. Output only the transcript, nothing else. If there is no speech, output nothing." },
+        { inline_data: { mime_type: mimeType, data } },
+      ] }],
+      generationConfig: { temperature: 0, maxOutputTokens: 400 },
+    }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j?.error?.message || `Gemini error ${r.status}`), { status: 502 });
+  return (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+}

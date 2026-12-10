@@ -101,6 +101,9 @@ export async function tg(token, method, body) {
 const kb = (rows, extra = {}) => ({ keyboard: rows.map((r) => r.map((b) => (typeof b === "string" ? { text: b } : b))), resize_keyboard: true, ...extra });
 const chunk = (a, n) => a.reduce((o, x, i) => (i % n ? o[o.length - 1].push(x) : o.push([x]), o), []);
 const fmt = (n) => Math.round(n).toLocaleString("ru-RU").replace(/ /g, " ");
+// Loose match so voice transcripts ("Қостанай.", "калькулятор") hit the same buttons as taps.
+const norm = (s) => String(s || "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
+const same = (a, b) => norm(a) === norm(b) && norm(a) !== "";
 const num = (s) => parseFloat(String(s).replace(",", ".").replace(/[^\d.]/g, ""));
 
 export const menuKb = (lang) => kb([T[lang].menu.slice(0, 2), [T[lang].menu[2]]]);
@@ -120,7 +123,7 @@ export async function handleBot({ token, msg, lang }) {
   const send = (txt, reply_markup) => tg(token, "sendMessage", { chat_id: chatId, text: txt, ...(reply_markup ? { reply_markup } : {}) });
   const setState = (st) => s.setJSON(`state/${chatId}`, { ...st, lang, at: Date.now() });
   const clear = () => s.delete(`state/${chatId}`);
-  const isBtn = (i) => Object.values(T).some((x) => x.menu[i] === text);
+  const isBtn = (i) => Object.values(T).some((x) => same(x.menu[i], text));
 
   if (text === "/myid") { await send(t.myid(chatId)); return true; }
   if (text.startsWith("/admin")) {
@@ -137,8 +140,8 @@ export async function handleBot({ token, msg, lang }) {
     await send(t.r_stop(mine.length), menuKb(lang));
     return true;
   }
-  if (Object.values(T).some((x) => x.cancel === text) || text === "/cancel") { await clear(); await send(t.cancelled, menuKb(lang)); return true; }
-  if (isBtn(0) || text === "/order" || Object.values(T).some((x) => x.new_order === text)) { await setState({ step: "o_qty" }); await send(t.o_qty, kb([[t.cancel]])); return true; }
+  if (Object.values(T).some((x) => same(x.cancel, text)) || text === "/cancel") { await clear(); await send(t.cancelled, menuKb(lang)); return true; }
+  if (isBtn(0) || text === "/order" || Object.values(T).some((x) => same(x.new_order, text))) { await setState({ step: "o_qty" }); await send(t.o_qty, kb([[t.cancel]])); return true; }
   if (isBtn(1) || text === "/calc") { await setState({ step: "c_soil" }); await send(t.c_soil, kb([...chunk(SOILS.map((x) => x[1][lang]), 2), [t.cancel]])); return true; }
   if (isBtn(2) || text === "/remind") { await setState({ step: "r_days" }); await send(t.r_ask, kb([t.r_days, [t.cancel]])); return true; }
 
@@ -153,7 +156,7 @@ export async function handleBot({ token, msg, lang }) {
     return true;
   }
   if (st.step === "o_reg") {
-    const r = REG.find((x) => x.slice(0, 3).includes(text));
+    const r = REG.find((x) => x.slice(0, 3).some((n) => same(n, text)));
     if (!r) { await send(t.bad_pick); return true; }
     await setState({ ...st, step: "o_phone", region: r[LI[lang]], zone: r[3] });
     await send(t.o_phone, kb([[{ text: t.o_phone_btn, request_contact: true }], [t.cancel]]));
@@ -178,7 +181,7 @@ export async function handleBot({ token, msg, lang }) {
     return true;
   }
   if (st.step === "c_soil") {
-    const soil = SOILS.find((x) => Object.values(x[1]).includes(text));
+    const soil = SOILS.find((x) => Object.values(x[1]).some((n) => same(n, text)));
     if (!soil) { await send(t.bad_pick); return true; }
     await setState({ ...st, step: "c_area", soil: soil[0] });
     await send(t.c_area, kb([[t.cancel]]));
@@ -201,7 +204,7 @@ export async function handleBot({ token, msg, lang }) {
     return true;
   }
   if (st.step === "r_days") {
-    const i = t.r_days.indexOf(text);
+    const i = t.r_days.findIndex((d) => same(d, text));
     const d = [7, 14, 30][i] || (num(text) > 0 && num(text) <= 365 ? Math.round(num(text)) : 0);
     if (!d) { await send(t.bad_pick); return true; }
     const due = Date.now() + d * 864e5;
